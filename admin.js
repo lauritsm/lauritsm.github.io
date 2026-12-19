@@ -57,6 +57,9 @@ async function shrinkCover(file) {
   return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.86));
 }
 
+// titles are written "Like this": capital first letter, the rest small
+const sentenceCase = s => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+
 const slug = s => s.toLowerCase().normalize("NFKD").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") || "project";
 
 async function readProjects() {
@@ -120,7 +123,7 @@ $("form").addEventListener("submit", async e => {
   const say = t => $("status").textContent = t;
   try {
     const p = {
-      title: fd.get("title").trim(),
+      title: sentenceCase(fd.get("title").trim()),
       artist: fd.get("artist").trim(),
       date: fd.get("date"),
       role: fd.get("role").trim(),
