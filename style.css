@@ -67,12 +67,7 @@ footer { color: var(--muted); }
   object-fit: cover;
   display: block;
   background: #e9e7e1;
-  border-radius: 0;
-  transition: border-radius .3s ease;
 }
-/* on hover the cover softly turns into a circle, like the logo */
-.projects button:hover img,
-.projects button:focus-visible img { border-radius: 50%; }
 .projects button:hover .t { color: var(--accent); }
 
 .projects .t { display: block; }
