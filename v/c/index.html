@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Laurits Steen Møberg · version c</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../base.css">
+<style>
+  /* version c: the table. the whole width, roles as columns, covers left behind where you hover */
+  header { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; padding: 28px 32px; align-items: start; }
+  .name { font-weight: 400; }
+  .name .logo { margin-right: 8px; }
+  .intro { max-width: 36ch; }
+  .intro p { margin: 0 0 6px; }
+  header .player { justify-self: end; }
+  main { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 24px; padding: 18vh 32px 40vh; position: relative; z-index: 2; }
+  .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--red); }
+  .row { display: block; text-align: left; padding: 3px 0; width: 100%; }
+  .row .a { display: block; color: var(--muted); font-size: 11px; }
+  .row:hover, .row:hover .a { color: var(--red); }
+  #trail { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  #trail img { position: absolute; width: 200px; height: 200px; object-fit: cover; opacity: 0; transition: opacity 1.6s ease; }
+  #trail img.on { opacity: 1; transition: opacity .25s ease; }
+  @media (max-width: 760px) { header { grid-template-columns: 1fr; } header .player { justify-self: start; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="name"><span class="logo"></span>Laurits Steen Møberg</div>
+  <div class="intro">
+    <p>[a few lines about you go here.]</p>
+    <p><a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a> · <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a> · <a href="tel:+4529867765">+45 29 86 77 65</a></p>
+  </div>
+  <button class="player" data-player><canvas></canvas><span class="lbl"></span></button>
+</header>
+<div id="trail"></div>
+<main id="list"></main>
+<p class="preview-note"><a href="../a/">a</a> · <a href="../b/">b</a> · version c · <a href="../../">live site</a></p>
+<script type="module">
+  import { loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, softCursor } from "../shared.js";
+  const list = await loadProjects();
+  preload(list);
+  const trail = document.getElementById("trail");
+  const main = document.getElementById("list");
+  let z = 1;
+  // each cover gets its own resting place, a little scattered, like prints on a table
+  const spots = new Map();
+  function spotFor(p, rect) {
+    if (!spots.has(p)) {
+      const jitter = () => (Math.random() - .5) * 120;
+      spots.set(p, { dx: jitter(), dy: 40 + Math.random() * 80 });
+    }
+    const s = spots.get(p);
+    return { x: Math.min(innerWidth - 220, Math.max(20, rect.left + s.dx)), y: Math.min(innerHeight - 220, rect.bottom + s.dy) };
+  }
+  for (const [name, ps] of groupProjects(list)) {
+    const g = el("section", "group");
+    g.append(el("h2", null, name));
+    for (const p of ps) {
+      const b = el("button", "row");
+      b.append(el("span", "t", p.title));
+      if (p.artist) b.append(el("span", "a", p.artist));
+      const img = el("img"); img.src = p.cover; img.alt = ""; trail.append(img);
+      b.addEventListener("mouseenter", async () => {
+        const { x, y } = spotFor(p, b.getBoundingClientRect());
+        Object.assign(img.style, { left: x + "px", top: y + "px", zIndex: ++z });
+        img.classList.add("on");
+        const c = await tintFor(p); if (c) document.body.style.backgroundColor = c;
+      });
+      b.addEventListener("mouseleave", () => { img.classList.remove("on"); document.body.style.backgroundColor = ""; });
+      b.addEventListener("click", () => openCard(p));
+      g.append(b);
+    }
+    main.append(g);
+  }
+  const pl = document.querySelector(".player");
+  initPlayer(pl.querySelector("canvas"), pl);
+  softCursor();
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Laurits Steen Møberg · version b</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../base.css">
+<style>
+  /* version b: the circle. one big red circle in the middle; hovering a project shows its cover inside it */
+  body { text-align: center; }
+  header { padding: 40px 24px 0; }
+  .name { font-weight: 400; letter-spacing: .01em; }
+  .intro { max-width: 46ch; margin: 10px auto 0; color: var(--muted); }
+  .intro a { color: var(--ink); }
+  .disc { width: 260px; height: 260px; margin: 56px auto 18px; border-radius: 50%; background: var(--red); position: relative; overflow: hidden; }
+  .disc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s ease; }
+  .disc img.show { opacity: 1; }
+  .player { margin: 0 auto 64px; }
+  main { max-width: 520px; margin: 0 auto; padding: 0 24px 140px; }
+  .group { margin-bottom: 40px; }
+  .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
+  .row { display: block; width: 100%; padding: 4px 0; font-size: 15px; }
+  .row .a { color: var(--muted); font-size: 13px; }
+  .row:hover, .row:hover .a { color: var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <div class="name">Laurits Steen Møberg</div>
+  <p class="intro">[a few lines about you go here.] &nbsp;<a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a> · <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a> · <a href="tel:+4529867765">+45 29 86 77 65</a></p>
+  <div class="disc" id="disc"></div>
+  <button class="player" data-player><canvas></canvas><span class="lbl"></span></button>
+</header>
+<main id="list"></main>
+<p class="preview-note"><a href="../a/">a</a> · version b · <a href="../c/">c</a> · <a href="../../">live site</a></p>
+<script type="module">
+  import { loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, softCursor } from "../shared.js";
+  const list = await loadProjects();
+  preload(list);
+  const disc = document.getElementById("disc");
+  const imgs = new Map();
+  for (const p of list) { const i = el("img"); i.src = p.cover; i.alt = ""; disc.append(i); imgs.set(p, i); }
+  const main = document.getElementById("list");
+  for (const [name, ps] of groupProjects(list)) {
+    const g = el("section", "group");
+    g.append(el("h2", null, name));
+    for (const p of ps) {
+      const b = el("button", "row");
+      b.append(el("span", "t", p.title));
+      if (p.artist) b.append(document.createTextNode("  "), el("span", "a", p.artist));
+      b.addEventListener("mouseenter", async () => {
+        imgs.forEach(i => i.classList.remove("show")); imgs.get(p).classList.add("show");
+        const c = await tintFor(p); if (c) document.body.style.backgroundColor = c;
+      });
+      b.addEventListener("mouseleave", () => { imgs.get(p).classList.remove("show"); document.body.style.backgroundColor = ""; });
+      b.addEventListener("click", () => openCard(p));
+      g.append(b);
+    }
+    main.append(g);
+  }
+  const pl = document.querySelector(".player");
+  initPlayer(pl.querySelector("canvas"), pl);
+  softCursor();
+</script>
+</body>
+</html>

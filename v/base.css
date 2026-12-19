@@ -1,0 +1,48 @@
+/* shared look for the three preview versions */
+:root { --bg: #fdfdfb; --ink: #111; --muted: #8a8a86; --red: #d7141a; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 300 13px/1.5 Helvetica, Arial, sans-serif;
+  transition: background-color .9s ease;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--red); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+.logo { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--red); vertical-align: -2px; }
+.muted { color: var(--muted); }
+
+/* waveform player */
+.player { display: inline-flex; align-items: center; gap: 8px; }
+.player canvas { width: 72px; height: 16px; display: block; }
+.player[data-state="none"] { cursor: default; opacity: .5; }
+.player .lbl::after { content: "sound off"; }
+.player[data-state="on"] .lbl::after { content: "sound on"; color: var(--red); }
+.player[data-state="none"] .lbl::after { content: "music soon"; }
+
+/* detail card */
+dialog.card {
+  border: 0; padding: 18px; width: min(340px, 90vw);
+  background: var(--bg); color: var(--ink);
+  box-shadow: 0 20px 60px rgba(0,0,0,.08);
+}
+dialog.card::backdrop { background: rgba(253,253,251,.6); backdrop-filter: blur(3px); }
+dialog.card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; margin-bottom: 14px; }
+.card-title { font-size: 15px; font-weight: 400; margin: 0 0 8px; }
+dialog.card dl { display: grid; grid-template-columns: 64px 1fr; gap: 2px 10px; margin: 0 0 14px; }
+dialog.card dt { color: var(--muted); }
+dialog.card dd { margin: 0; }
+dialog.card .card-role { color: var(--red); }
+.card-link { color: var(--red); border-bottom: 1px solid currentColor; }
+.card-close { position: absolute; top: 14px; right: 18px; color: var(--muted); }
+.card-close:hover { color: var(--red); }
+
+.preview-note {
+  position: fixed; right: 12px; bottom: 10px; font-size: 11px; color: var(--muted);
+}
+.preview-note a { border-bottom: 1px solid currentColor; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

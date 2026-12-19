@@ -5,7 +5,8 @@
     "date": "2026-12-05",
     "role": "sound design",
     "link": "https://nykryds.dk",
-    "cover": "covers/nykryds.svg"
+    "cover": "covers/nykryds.svg",
+    "group": "sound design"
   },
   {
     "title": "Everything once",
@@ -13,7 +14,8 @@
     "date": "2026-11-20",
     "role": "production, mix, master, songwriting",
     "link": "https://tigeroak.bandcamp.com/album/everything-once",
-    "cover": "https://f4.bcbits.com/img/a0891935120_5.jpg"
+    "cover": "https://f4.bcbits.com/img/a0891935120_5.jpg",
+    "group": "band"
   },
   {
     "title": "Wanderless",
@@ -21,7 +23,8 @@
     "date": "2026-10-08",
     "role": "mastering",
     "link": "https://open.spotify.com/album/0J2R1Yp0UC31RFRZ1vRrzQ",
-    "cover": "https://i.scdn.co/image/ab67616d0000b27346937d81b41b4867a9f0dacd"
+    "cover": "https://i.scdn.co/image/ab67616d0000b27346937d81b41b4867a9f0dacd",
+    "group": "mastering"
   },
   {
     "title": "Watercolor world",
@@ -29,7 +32,8 @@
     "date": "2026-05-27",
     "role": "production, mixing, mastering, guitar",
     "link": "https://open.spotify.com/album/25vxBZw9GqsVDBSsREmk9h",
-    "cover": "https://i.scdn.co/image/ab67616d0000b273b133459684e95d177d6aa0a0"
+    "cover": "https://i.scdn.co/image/ab67616d0000b273b133459684e95d177d6aa0a0",
+    "group": "production"
   },
   {
     "title": "Stay close",
@@ -37,7 +41,8 @@
     "date": "2024-04-26",
     "role": "production, mix, master, songwriting",
     "link": "https://tigeroak.bandcamp.com/album/stay-close",
-    "cover": "https://f4.bcbits.com/img/a1789326230_5.jpg"
+    "cover": "https://f4.bcbits.com/img/a1789326230_5.jpg",
+    "group": "band"
   },
   {
     "title": "The words around me",
@@ -45,7 +50,8 @@
     "date": "2023-10-06",
     "role": "my own project",
     "link": "https://open.spotify.com/album/2i37EaRIXeFHMbwQmEJUIu",
-    "cover": "https://i.scdn.co/image/ab67616d0000b2732f2b3b74a4a6ab664aaaa1a3"
+    "cover": "https://i.scdn.co/image/ab67616d0000b2732f2b3b74a4a6ab664aaaa1a3",
+    "group": "solo"
   },
   {
     "title": "Living and living",
@@ -53,6 +59,7 @@
     "date": "2023-02-24",
     "role": "production, mix, master, songwriting",
     "link": "https://tigeroak.bandcamp.com/album/living-and-living",
-    "cover": "https://f4.bcbits.com/img/a4221888836_5.jpg"
+    "cover": "https://f4.bcbits.com/img/a4221888836_5.jpg",
+    "group": "band"
   }
 ]
