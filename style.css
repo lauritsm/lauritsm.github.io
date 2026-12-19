@@ -14,7 +14,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 700 17px/1.45 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font: 700 17px/1.45 Helvetica, Arial, sans-serif;
 }
 
 main {
@@ -53,17 +53,17 @@ footer { color: var(--muted); }
   all: unset;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 56px 1fr auto;
-  gap: 14px;
+  grid-template-columns: 104px 1fr auto;
+  gap: 18px;
   align-items: center;
   width: 100%;
-  padding: 10px 0;
+  padding: 14px 0;
   cursor: pointer;
 }
 .projects button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .projects img {
-  width: 56px; height: 56px;
+  width: 104px; height: 104px;
   object-fit: cover;
   display: block;
   background: #e9e7e1;
@@ -113,4 +113,10 @@ dialog .close {
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media (max-width: 480px) {
+  .projects button { grid-template-columns: 80px 1fr; }
+  .projects img { width: 80px; height: 80px; }
+  .projects .d { grid-column: 2; }
 }
