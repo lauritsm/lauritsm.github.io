@@ -68,16 +68,11 @@ footer { color: var(--muted); }
   display: block;
   background: #e9e7e1;
   border-radius: 0;
-  transition: border-radius .35s ease, box-shadow .35s ease;
+  transition: border-radius .3s ease;
 }
-/* on hover the cover turns into a spinning record, a circle like the logo */
+/* on hover the cover softly turns into a circle, like the logo */
 .projects button:hover img,
-.projects button:focus-visible img {
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
-  animation: spin 6s linear infinite;
-}
-@keyframes spin { to { transform: rotate(360deg); } }
+.projects button:focus-visible img { border-radius: 50%; }
 .projects button:hover .t { color: var(--accent); }
 
 .projects .t { display: block; }
@@ -122,6 +117,5 @@ dialog .close {
 .sound[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .projects button:hover img { animation: none; }
   * { transition: none !important; scroll-behavior: auto !important; }
 }
