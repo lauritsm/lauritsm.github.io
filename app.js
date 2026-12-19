@@ -1,6 +1,7 @@
 // the site. reads projects.json (the work) and site.json (the music).
 
-const ROOT = "./";
+let ROOT = "./";
+export function setRoot(r) { ROOT = r; }
 const GROUP_ORDER = ["solo", "band", "production", "mixing", "mastering", "sound design"];
 const MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
 

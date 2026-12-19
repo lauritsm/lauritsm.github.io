@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laurits Steen Møberg · b3 flood</title>
+<meta name="description" content="music Laurits Steen Møberg has worked on">
+<meta property="og:title" content="Laurits Steen Møberg">
+<meta property="og:description" content="music Laurits Steen Møberg has worked on">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../base.css?v=1">
+<style>
+  body { text-align: center; transition: background-color 1.4s ease; }
+  header { padding: 40px 24px 0; }
+  .name { font-weight: 400; letter-spacing: .01em; }
+  .intro { max-width: 46ch; margin: 10px auto 0; color: var(--muted); }
+  .intro a { color: var(--ink); }
+  .disc { width: 260px; height: 260px; margin: 56px auto 18px; border-radius: 50%; background: var(--red); position: relative; overflow: hidden; }
+  .disc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+  .disc img.show { opacity: 1; transition: opacity .5s ease; z-index: 1; }
+  .player { margin: 0 auto 64px; }
+  main { max-width: 520px; margin: 0 auto; padding: 0 24px 140px; }
+  .group { margin-bottom: 40px; }
+  .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
+  .row { display: block; width: 100%; padding: 4px 0; font-size: 15px; }
+  .row .a { color: var(--muted); font-size: 13px; transition: color .3s; }
+  .row.on, .row.on .a, .row:hover, .row:hover .a { color: var(--red); }
+  #flood { position: fixed; inset: 0; z-index: -1; clip-path: circle(0px at var(--fx) var(--fy)); transition: clip-path 1.1s cubic-bezier(.6,0,.2,1); }
+  #flood.open { clip-path: circle(150vmax at var(--fx) var(--fy)); }
+  #flood2 { position: fixed; inset: 0; z-index: -2; }
+  body { transition: none; }
+  .disc img { transition: opacity .6s ease; }
+</style>
+</head>
+<body>
+<div id="flood2"></div><div id="flood"></div>
+<header>
+  <div class="name">Laurits Steen Møberg</div>
+  <!-- EDIT ME: the about text goes in this line -->
+  <p class="intro">[a few lines about you go here.]<br><a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a> · <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a> · <a href="tel:+4529867765">+45 29 86 77 65</a></p>
+  <div class="disc" id="disc"></div>
+  <button class="player" data-player><canvas></canvas><span class="lbl"></span></button>
+</header>
+<main id="list"></main>
+<p class="preview-note"><a href="../b1/">b1 iris</a> · <a href="../b2/">b2 slide</a> · b3 flood · <a href="../../">live site</a></p>
+<script type="module">
+  import { setRoot, loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, dotCursor } from "../../app.js?v=2";
+  setRoot("../../");
+  const pl = document.querySelector(".player");
+  initPlayer(pl.querySelector("canvas"), pl);
+  dotCursor();
+
+  const list = await loadProjects();
+  preload(list);
+  const disc = document.getElementById("disc");
+  const imgs = new Map();
+  for (const p of list) { const i = el("img"); i.src = p.cover; i.alt = ""; disc.append(i); imgs.set(p, i); }
+
+  // the last cover you hovered stays in the circle. after a while with
+  // nothing hovered, the circle quietly goes back to red.
+  let current = null, rows = new Map(), idle;
+  async function show(p) {
+    clearTimeout(idle);
+    if (current === p) return;
+    if (current) { imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on"); }
+    current = p;
+    imgs.get(p).classList.add("show"); rows.get(p).classList.add("on");
+    const c = await tintFor(p);
+    if (current === p && c) pour(c);
+  }
+  function rest() {
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (!current) return;
+      imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on");
+      current = null; pour("#fdfdfb");
+    }, 7000);
+  }
+
+  // the colour pours out from the circle: the new colour grows on top,
+  // then becomes the floor for the next one
+  const flood = document.getElementById("flood"), floor = document.getElementById("flood2");
+  floor.style.background = "#fdfdfb";
+  document.body.style.background = "transparent";
+  function pour(c) {
+    const r = disc.getBoundingClientRect();
+    flood.style.setProperty("--fx", r.left + r.width / 2 + "px");
+    flood.style.setProperty("--fy", r.top + r.height / 2 + "px");
+    flood.style.transition = "none"; flood.classList.remove("open"); flood.style.background = c;
+    flood.offsetWidth; flood.style.transition = "";
+    flood.classList.add("open");
+    clearTimeout(pour.t); pour.t = setTimeout(() => { floor.style.background = c; }, 1150);
+  }
+  const main = document.getElementById("list");
+  for (const [name, ps] of groupProjects(list)) {
+    const g = el("section", "group");
+    g.append(el("h2", null, name));
+    for (const p of ps) {
+      const b = el("button", "row");
+      b.append(el("span", "t", p.title));
+      if (p.artist) b.append(document.createTextNode("  "), el("span", "a", p.artist));
+      rows.set(p, b);
+      b.addEventListener("mouseenter", () => show(p));
+      b.addEventListener("focus", () => show(p));
+      b.addEventListener("mouseleave", rest);
+      b.addEventListener("click", () => openCard(p));
+      g.append(b);
+    }
+    main.append(g);
+  }
+</script>
+</body>
+</html>
