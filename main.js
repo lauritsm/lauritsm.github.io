@@ -8,7 +8,7 @@ function prettyDate(iso) {
 
 async function loadJSON(path, fallback) {
   try {
-    const r = await fetch(path, { cache: "no-cache" });
+    const r = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" }); // always fresh, so new projects show up right away
     if (!r.ok) throw 0;
     return await r.json();
   } catch { return fallback; }
