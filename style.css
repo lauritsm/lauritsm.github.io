@@ -32,7 +32,7 @@ h1, h2 {
   line-height: 0.95;
   margin: 0;
 }
-h1 { font-size: clamp(44px, 11vw, 76px); }
+h1 { font-size: clamp(40px, 9.5vw, 64px); }
 h2 { font-size: 28px; margin: 0 0 18px; }
 
 header { margin-bottom: 72px; }

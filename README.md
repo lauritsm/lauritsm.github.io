@@ -35,4 +35,5 @@ put the cover image in `covers/` (or use a full image url). `artist` is optional
 
 - background music: upload on the admin page, or put a file in `music/` and point to it in `site.json`
 - accent colour: change `--accent` at the top of `style.css`
+- after changing style.css or main.js, bump the `?v=` number in index.html so browsers pick it up
 - about and contact text: in `index.html`, look for `EDIT ME`
