@@ -15,7 +15,12 @@
     "role": "production, mix, master, songwriting",
     "link": "https://tigeroak.bandcamp.com/album/everything-once",
     "cover": "https://f4.bcbits.com/img/a0891935120_5.jpg",
-    "group": "band"
+    "group": "band",
+    "rgb": [
+      79,
+      79,
+      79
+    ]
   },
   {
     "title": "Wanderless",
@@ -42,7 +47,12 @@
     "role": "production, mix, master, songwriting",
     "link": "https://tigeroak.bandcamp.com/album/stay-close",
     "cover": "https://f4.bcbits.com/img/a1789326230_5.jpg",
-    "group": "band"
+    "group": "band",
+    "rgb": [
+      128,
+      122,
+      120
+    ]
   },
   {
     "title": "The words around me",
@@ -60,6 +70,11 @@
     "role": "production, mix, master, songwriting",
     "link": "https://tigeroak.bandcamp.com/album/living-and-living",
     "cover": "https://f4.bcbits.com/img/a4221888836_5.jpg",
-    "group": "band"
+    "group": "band",
+    "rgb": [
+      85,
+      85,
+      73
+    ]
   }
 ]

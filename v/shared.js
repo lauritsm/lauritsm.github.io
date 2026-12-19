@@ -43,6 +43,9 @@ export const el = (tag, cls, text) => {
 const tintCache = new Map();
 export function tintFor(p, paper = [253, 253, 251], strength = 0.18) {
   if (tintCache.has(p.cover)) return Promise.resolve(tintCache.get(p.cover));
+  const blend = ([r, g, b]) => `rgb(${paper.map((base, i) => Math.round(base + ([r, g, b][i] - base) * strength)).join(", ")})`;
+  // some image hosts (bandcamp) don't let us read pixels, so projects.json can carry the colour
+  if (p.rgb) return Promise.resolve(blend(p.rgb));
   return new Promise(ok => {
     const img = new Image();
     img.crossOrigin = "anonymous";
