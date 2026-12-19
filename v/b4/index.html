@@ -26,6 +26,7 @@
   .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
   .row { display: block; width: 100%; padding: 4px 0; font-size: 15px; }
   .row .a { color: var(--muted); font-size: 13px; transition: color .3s; }
+  .row:focus { outline: none; }
   .row.on, .row.on .a, .row:hover, .row:hover .a { color: var(--red); }
 
   /* the big view: grows out of the circle */
@@ -97,7 +98,7 @@
       if (!current || isOpen) return;
       imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on");
       current = null; document.body.style.backgroundColor = "";
-    }, 7000);
+    }, 2500);
   }
 
 
@@ -161,6 +162,7 @@
       if (isOpen) return;
       big.classList.remove("open"); anims.forEach(a => a.cancel()); anims = [];
       document.body.style.overflow = "";
+      rest();
     });
   }
 
