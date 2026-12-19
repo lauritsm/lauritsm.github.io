@@ -2,29 +2,41 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laurits Steen Møberg · version a</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../base.css?v=4">
+<link rel="stylesheet" href="../../base.css?v=1">
 <style>
   /* version a: index. a quiet left column, the work as a typeset index on the right */
-  body { min-height: 100vh; }
-  .wrap { display: grid; grid-template-columns: minmax(240px, 32%) 1fr; min-height: 100vh; }
+  body { min-height: 100vh; transition: background-color 1.4s ease; }
+  .wrap { display: grid; grid-template-columns: minmax(260px, 32%) 1fr; min-height: 100vh; }
   aside { position: sticky; top: 0; height: 100vh; padding: 36px 40px; display: flex; flex-direction: column; }
   .name { font-weight: 400; }
   .intro { margin-top: 40px; max-width: 30ch; }
   .intro p { margin: 0 0 12px; }
-  .stage { margin-top: auto; margin-bottom: 36px; width: 240px; height: 240px; position: relative; }
-  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
-  .stage img.show { opacity: 1; }
+  .intro a { white-space: nowrap; }
+  .stage { margin-top: auto; width: 240px; height: 240px; position: relative; }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+  .stage img.show { opacity: 1; transition: opacity .5s ease; z-index: 1; }
+  /* clicking a title: the info unfolds under the cover */
+  .more { display: grid; grid-template-rows: 0fr; opacity: 0; width: 240px; transition: grid-template-rows .6s cubic-bezier(.45,0,.25,1), opacity .6s ease; }
+  .more.open { grid-template-rows: 1fr; opacity: 1; }
+  .more > div { overflow: hidden; }
+  .more .in { padding-top: 14px; }
+  .more p { margin: 0 0 2px; }
+  .more .ttl { font-weight: 400; }
+  .more .role { color: var(--red); }
+  .more .go { display: inline-block; margin-top: 6px; color: var(--red); border-bottom: 1px solid currentColor; }
+  .player { margin-top: 28px; margin-bottom: 0; align-self: flex-start; }
   main { padding: 36px 56px 120px 0; }
   .group { margin-bottom: 44px; }
   .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin: 0 0 12px; }
   .row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; width: 100%; text-align: left; padding: 5px 0; }
-  .row .a { color: var(--muted); }
-  .row:hover, .row:hover .a { color: var(--red); }
+  .row:focus { outline: none; }
+  .row .a { color: var(--muted); transition: color .3s; }
   .row .y { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row:hover, .row:hover .a, .row.on, .row.on .a { color: var(--red); }
   @media (max-width: 760px) {
     .wrap { grid-template-columns: 1fr; }
     aside { position: static; height: auto; }
@@ -38,22 +50,77 @@
   <aside>
     <div><span class="logo"></span>&nbsp; <span class="name">Laurits Steen Møberg</span></div>
     <div class="intro">
+      <!-- EDIT ME: the about text goes here -->
       <p>[a few lines about you go here. who you are, what you play, who you work with.]</p>
-      <p><a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a> &nbsp; <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a> · <a href="tel:+4529867765">+45 29 86 77 65</a></p>
+      <p><a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a><br>
+         <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br>
+         <a href="tel:+4529867765">+45 29 86 77 65</a></p>
     </div>
     <div class="stage" id="stage"></div>
+    <div class="more" id="more" aria-live="polite"><div><div class="in">
+      <p class="ttl"></p>
+      <p class="muted artist"></p>
+      <p class="role"></p>
+      <p class="muted date"></p>
+      <a class="go" target="_blank" rel="noopener"></a>
+    </div></div></div>
     <button class="player" data-player><canvas></canvas><span class="lbl"></span></button>
   </aside>
   <main id="list"></main>
 </div>
-<p class="preview-note">version a · <a href="../b/">b</a> · <a href="../c/">c</a> · <a href="../../">live site</a></p>
+<p class="preview-note">version a · <a href="../../">live site</a></p>
 <script type="module">
-  import { loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, softCursor } from "../shared.js?v=4";
+  import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, preload, initPlayer } from "../../app.js?v=5";
+  setRoot("../../");
+  const pl = document.querySelector(".player");
+  initPlayer(pl.querySelector("canvas"), pl);
+
   const list = await loadProjects();
   preload(list);
   const stage = document.getElementById("stage");
-  const imgs = new Map();
+  const imgs = new Map(), rows = new Map();
   for (const p of list) { const i = el("img"); i.src = p.cover; i.alt = ""; stage.append(i); imgs.set(p, i); }
+
+  // the last cover you hovered stays a moment, then the column empties again
+  let current = null, idle, isOpen = false;
+  async function show(p) {
+    clearTimeout(idle);
+    if (current === p) return;
+    if (current) { imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on"); }
+    current = p;
+    imgs.get(p).classList.add("show"); rows.get(p).classList.add("on");
+    const c = await tintFor(p);
+    if (current === p && c) document.body.style.backgroundColor = c;
+  }
+  function rest() {
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (!current || isOpen) return;
+      imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on");
+      current = null; document.body.style.backgroundColor = "";
+    }, 2500);
+  }
+
+  // clicking a title: its info unfolds under the cover
+  const more = document.getElementById("more");
+  async function open(p) {
+    isOpen = false; await show(p); isOpen = true;
+    more.querySelector(".ttl").textContent = p.title;
+    more.querySelector(".artist").textContent = p.artist || "";
+    more.querySelector(".role").textContent = p.role;
+    more.querySelector(".date").textContent = prettyDate(p.date);
+    const go = more.querySelector(".go");
+    go.href = p.link || "#"; go.hidden = !p.link;
+    go.textContent = /spotify|bandcamp|apple|youtube|tidal|soundcloud|deezer/.test(p.link || "") ? "listen" : "visit";
+    more.classList.add("open");
+  }
+  function close() {
+    if (!isOpen) return;
+    isOpen = false; more.classList.remove("open"); rest();
+  }
+  addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  addEventListener("click", e => { if (isOpen && !e.target.closest(".go, .row, [data-player]")) close(); });
+
   const main = document.getElementById("list");
   for (const [name, ps] of groupProjects(list)) {
     const g = el("section", "group");
@@ -61,19 +128,15 @@
     for (const p of ps) {
       const b = el("button", "row");
       b.append(el("span", "t", p.title), el("span", "a", p.artist || ""), el("span", "y", p.date.slice(0, 4)));
-      b.addEventListener("mouseenter", async () => {
-        imgs.forEach(i => i.classList.remove("show")); imgs.get(p).classList.add("show");
-        const c = await tintFor(p); if (c) document.body.style.backgroundColor = c;
-      });
-      b.addEventListener("mouseleave", () => { imgs.get(p).classList.remove("show"); document.body.style.backgroundColor = ""; });
-      b.addEventListener("click", () => openCard(p));
+      rows.set(p, b);
+      b.addEventListener("mouseenter", () => { if (!isOpen) show(p); });
+      b.addEventListener("focus", () => { if (!isOpen) show(p); });
+      b.addEventListener("mouseleave", () => { if (!isOpen) rest(); });
+      b.addEventListener("click", () => { if (isOpen && current === p) close(); else open(p); });
       g.append(b);
     }
     main.append(g);
   }
-  const pl = document.querySelector(".player");
-  initPlayer(pl.querySelector("canvas"), pl);
-  softCursor();
 </script>
 </body>
 </html>
