@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laurits Steen Møberg · b4 grow</title>
+<meta name="description" content="music Laurits Steen Møberg has worked on">
+<meta property="og:title" content="Laurits Steen Møberg">
+<meta property="og:description" content="music Laurits Steen Møberg has worked on">
+<meta property="og:type" content="website">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../base.css?v=1">
+<style>
+  body { text-align: center; transition: background-color 1.4s ease; }
+  header { padding: 40px 24px 0; }
+  .name { font-weight: 400; letter-spacing: .01em; }
+  .intro { max-width: 46ch; margin: 10px auto 0; color: var(--muted); }
+  .intro a { color: var(--ink); }
+  .disc { width: 260px; height: 260px; margin: 56px auto 18px; border-radius: 50%; background: var(--red); position: relative; overflow: hidden; }
+  .disc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+  .disc img.show { opacity: 1; transition: opacity .5s ease; z-index: 1; }
+  .player { margin: 0 auto 64px; }
+  main { max-width: 520px; margin: 0 auto; padding: 0 24px 140px; }
+  .group { margin-bottom: 40px; }
+  .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
+  .row { display: block; width: 100%; padding: 4px 0; font-size: 15px; }
+  .row .a { color: var(--muted); font-size: 13px; transition: color .3s; }
+  .row.on, .row.on .a, .row:hover, .row:hover .a { color: var(--red); }
+
+  /* the big view: grows out of the circle */
+  #big { position: fixed; inset: 0; z-index: 50; display: none; cursor: none;
+         clip-path: circle(var(--r0) at var(--cx) var(--cy)); }
+  #big.open { display: block; }
+  #big .art { position: absolute; object-fit: cover; will-change: transform; }
+  #big .info { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; }
+  #big .info p { margin: 0 0 6px; }
+  #big .ttl { font-size: 17px; font-weight: 400; margin-bottom: 10px !important; }
+  #big .meta { color: rgba(0,0,0,.55); }
+  #big .meta b { font-weight: 300; color: var(--ink); }
+  #big .role { color: var(--red); }
+  #big .go { display: inline-block; margin-top: 10px; color: var(--red); border-bottom: 1px solid currentColor; }
+  #big .x { position: absolute; top: 22px; right: 28px; color: var(--ink); opacity: 0; }
+  #big .x:hover { color: var(--red); }
+</style>
+</head>
+<body>
+<header>
+  <div class="name">Laurits Steen Møberg</div>
+  <!-- EDIT ME: the about text goes in this line -->
+  <p class="intro">[a few lines about you go here.]<br><a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a> · <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a> · <a href="tel:+4529867765">+45 29 86 77 65</a></p>
+  <div class="disc" id="disc"></div>
+  <button class="player" data-player><canvas></canvas><span class="lbl"></span></button>
+</header>
+<main id="list"></main>
+<div id="big" role="dialog" aria-modal="true" aria-label="project">
+  <img class="art" alt="">
+  <div class="info">
+    <p class="ttl"></p>
+    <p class="meta"><span class="artist"></span></p>
+    <p class="meta role"></p>
+    <p class="meta date"></p>
+    <a class="go" target="_blank" rel="noopener"></a>
+  </div>
+  <button class="x">close</button>
+</div>
+<p class="preview-note">b4 grow · <a href="../../">live site</a></p>
+<script type="module">
+  import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, dotCursor } from "../../app.js?v=2";
+  setRoot("../../");
+  const pl = document.querySelector(".player");
+  initPlayer(pl.querySelector("canvas"), pl);
+  dotCursor();
+
+  const list = await loadProjects();
+  preload(list);
+  const disc = document.getElementById("disc");
+  const imgs = new Map();
+  for (const p of list) { const i = el("img"); i.src = p.cover; i.alt = ""; disc.append(i); imgs.set(p, i); }
+
+  // the last cover you hovered stays in the circle. after a while with
+  // nothing hovered, the circle quietly goes back to red.
+  let current = null, rows = new Map(), idle;
+  async function show(p) {
+    clearTimeout(idle);
+    if (isOpen) return;
+    if (current === p) return;
+    if (current) { imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on"); }
+    current = p;
+    imgs.get(p).classList.add("show"); rows.get(p).classList.add("on");
+    const c = await tintFor(p);
+    if (current === p && c) document.body.style.backgroundColor = c;
+  }
+  function rest() {
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (!current || isOpen) return;
+      imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on");
+      current = null; document.body.style.backgroundColor = "";
+    }, 7000);
+  }
+
+
+  /* ---------- the cover grows out of the circle ----------
+     the page colour spreads from the circle while the cover moves from
+     the circle to the middle of the screen and turns square. */
+  const big = document.getElementById("big");
+  const art = big.querySelector(".art"), info = big.querySelector(".info"), x = big.querySelector(".x");
+  const EASE = "cubic-bezier(.65,0,.35,1)", DUR = 1000;
+  let isOpen = false, anims = [];
+
+  function layout() {
+    const size = Math.min(innerHeight * 0.58, innerWidth * 0.8, 620);
+    const left = (innerWidth - size) / 2, top = Math.max(40, (innerHeight - size - 150) / 2);
+    Object.assign(art.style, { width: size + "px", height: size + "px", left: left + "px", top: top + "px" });
+    info.style.top = top + size + 26 + "px";
+    return { size, left, top };
+  }
+  function discBox() {
+    const r = disc.getBoundingClientRect();
+    return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, r: r.width / 2, w: r.width, left: r.left, top: r.top };
+  }
+
+  async function grow(p) {
+    if (isOpen) return;
+    await show(p);
+    isOpen = true;
+    art.src = p.cover; art.alt = `cover of ${p.title}`;
+    big.querySelector(".ttl").textContent = p.title;
+    big.querySelector(".artist").textContent = p.artist || "";
+    big.querySelector(".role").textContent = p.role;
+    big.querySelector(".date").textContent = prettyDate(p.date);
+    const go = big.querySelector(".go");
+    go.href = p.link || "#"; go.hidden = !p.link;
+    go.textContent = /spotify|bandcamp|apple|youtube|tidal|soundcloud|deezer/.test(p.link || "") ? "listen" : "visit";
+    big.style.background = (await tintFor(p)) || "#fdfdfb";
+
+    const d = discBox(), f = layout();
+    big.style.setProperty("--cx", d.cx + "px"); big.style.setProperty("--cy", d.cy + "px"); big.style.setProperty("--r0", d.r + "px");
+    big.classList.add("open");
+    const far = Math.hypot(Math.max(d.cx, innerWidth - d.cx), Math.max(d.cy, innerHeight - d.cy));
+    const s = d.w / f.size;
+    anims = [
+      big.animate([{ clipPath: `circle(${d.r}px at ${d.cx}px ${d.cy}px)` }, { clipPath: `circle(${far}px at ${d.cx}px ${d.cy}px)` }], { duration: DUR, easing: EASE, fill: "forwards" }),
+      art.animate([
+        { transform: `translate(${d.left - f.left}px, ${d.top - f.top}px) scale(${s})`, transformOrigin: "0 0", borderRadius: "50%" },
+        { transform: "none", transformOrigin: "0 0", borderRadius: "0%" }
+      ], { duration: DUR, easing: EASE, fill: "forwards" }),
+      info.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 500, delay: DUR * 0.65, easing: "ease-out", fill: "forwards" }),
+      x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: DUR * 0.7, fill: "forwards" }),
+    ];
+    document.body.style.overflow = "hidden";
+  }
+
+  function shrink() {
+    if (!isOpen) return;
+    isOpen = false;
+    // play the same thing backwards, a little quicker, then hide
+    for (const a of anims) { a.updatePlaybackRate(1.25); a.reverse(); }
+    anims[0].finished.then(() => {
+      if (isOpen) return;
+      big.classList.remove("open"); anims.forEach(a => a.cancel()); anims = [];
+      document.body.style.overflow = "";
+    });
+  }
+
+  big.addEventListener("click", e => { if (!e.target.closest(".go")) shrink(); });
+  addEventListener("keydown", e => { if (e.key === "Escape") shrink(); });
+  addEventListener("resize", () => { if (isOpen) layout(); });
+
+  const main = document.getElementById("list");
+  for (const [name, ps] of groupProjects(list)) {
+    const g = el("section", "group");
+    g.append(el("h2", null, name));
+    for (const p of ps) {
+      const b = el("button", "row");
+      b.append(el("span", "t", p.title));
+      if (p.artist) b.append(document.createTextNode("  "), el("span", "a", p.artist));
+      rows.set(p, b);
+      b.addEventListener("mouseenter", () => show(p));
+      b.addEventListener("focus", () => show(p));
+      b.addEventListener("mouseleave", rest);
+      b.addEventListener("click", () => grow(p));
+      g.append(b);
+    }
+    main.append(g);
+  }
+</script>
+</body>
+</html>
