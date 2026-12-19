@@ -30,7 +30,7 @@
   .row.on, .row.on .a, .row:hover, .row:hover .a { color: var(--red); }
 
   /* the big view: grows out of the circle */
-  #big { position: fixed; inset: 0; z-index: 50; display: none; cursor: none;
+  #big { position: fixed; inset: 0; z-index: 50; display: none; 
          clip-path: circle(var(--r0) at var(--cx) var(--cy)); }
   #big.open { display: block; }
   #big .art { position: absolute; object-fit: cover; will-change: transform; }
@@ -67,7 +67,7 @@
 </div>
 <p class="preview-note">b4 grow · <a href="../../">live site</a></p>
 <script type="module">
-  import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, dotCursor } from "../../app.js?v=2";
+  import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, dotCursor } from "../../app.js?v=3";
   setRoot("../../");
   const pl = document.querySelector(".player");
   initPlayer(pl.querySelector("canvas"), pl);

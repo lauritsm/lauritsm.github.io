@@ -194,30 +194,14 @@ export async function initPlayer(canvas, button, color = "#d7141a") {
   for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, kick, true);
 }
 
-/* ---------- cursor: a small solid red dot that sits right on the pointer.
-   over anything you can click it opens up into a thin ring. ---------- */
-export function dotCursor(color = "#d7141a") {
-  if (matchMedia("(pointer: coarse)").matches) return;
-  document.documentElement.style.cursor = "none";
+/* ---------- cursor: the system cursor itself is swapped for a small red dot,
+   and a thin red ring over anything you can click. because the browser draws it,
+   it never lags or flickers. ---------- */
+export function dotCursor() {
+  const base = ROOT;
   const st = document.createElement("style");
-  st.textContent = "a, button, [data-hover] { cursor: none; }";
+  st.textContent = `
+    html, body, #big { cursor: url("${base}cursor-dot.svg") 8 8, auto; }
+    a, button, [data-hover], #big .go, #big .x { cursor: url("${base}cursor-ring.svg") 14 14, pointer; }`;
   document.head.append(st);
-  const dot = el("div", "cursor");
-  Object.assign(dot.style, {
-    position: "fixed", left: 0, top: 0, width: "8px", height: "8px", margin: "-4px 0 0 -4px",
-    borderRadius: "50%", background: color, pointerEvents: "none", zIndex: 99,
-    transition: "width .18s ease, height .18s ease, margin .18s ease, background .18s ease, border-color .18s ease",
-    border: `1px solid ${color}`, boxSizing: "border-box", opacity: 0,
-  });
-  document.body.append(dot);
-  addEventListener("pointermove", e => {
-    dot.style.opacity = 1;
-    dot.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-  });
-  document.addEventListener("pointerleave", () => dot.style.opacity = 0);
-  addEventListener("pointerover", e => {
-    const on = !!e.target.closest("a, button, [data-hover]");
-    const s = on ? 22 : 8;
-    Object.assign(dot.style, { width: s + "px", height: s + "px", margin: `-${s / 2}px 0 0 -${s / 2}px`, background: on ? "transparent" : color });
-  });
 }
