@@ -29,9 +29,13 @@ function openDetail(p) {
   document.getElementById("d-cover").src = p.cover;
   document.getElementById("d-cover").alt = `cover of ${p.title}`;
   document.getElementById("d-title").textContent = p.title;
-  document.getElementById("d-meta").textContent = [p.artist, p.role, prettyDate(p.date)].filter(Boolean).join(" · ");
+  document.getElementById("d-artist").textContent = p.artist || "";
+  document.getElementById("d-role").textContent = p.role;
+  document.getElementById("d-date").textContent = prettyDate(p.date);
   const a = document.getElementById("d-link");
   a.href = p.link;
+  const music = /spotify|bandcamp|apple|youtube|tidal|soundcloud|deezer/.test(p.link || "");
+  a.textContent = music ? "listen →" : "visit →";
   a.hidden = !p.link;
   dlg.showModal();
 }
@@ -46,7 +50,9 @@ loadJSON("projects.json", []).then(projects => {
     const img = el("img");
     img.src = p.cover; img.alt = ""; img.loading = "lazy";
     const mid = el("span");
-    mid.append(el("span", "t", p.title), el("span", "r", [p.artist, p.role].filter(Boolean).join(" · ")));
+    mid.append(el("span", "t", p.title));
+    if (p.artist) mid.append(el("span", "a", p.artist));
+    mid.append(el("span", "r", p.role));
     b.append(img, mid, el("span", "d", prettyDate(p.date)));
     b.addEventListener("click", () => openDetail(p));
     li.append(b);

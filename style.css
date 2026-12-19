@@ -3,7 +3,7 @@
   --ink: #111;
   --muted: #777;
   /* the one accent colour. change this line to change it everywhere */
-  --accent: #e0401b;
+  --accent: #d7141a;
 }
 
 * { box-sizing: border-box; }
@@ -32,7 +32,7 @@ h1, h2 {
   line-height: 0.95;
   margin: 0;
 }
-h1 { font-size: clamp(56px, 14vw, 104px); }
+h1 { font-size: clamp(44px, 11vw, 76px); }
 h2 { font-size: 28px; margin: 0 0 18px; }
 
 header { margin-bottom: 72px; }
@@ -67,16 +67,22 @@ footer { color: var(--muted); }
   object-fit: cover;
   display: block;
   background: #e9e7e1;
-  transition: transform .25s ease, box-shadow .25s ease;
+  border-radius: 0;
+  transition: border-radius .35s ease, box-shadow .35s ease;
 }
-.projects button:hover img {
-  transform: scale(1.12) rotate(-2deg);
-  box-shadow: 4px 4px 0 var(--accent);
+/* on hover the cover turns into a spinning record, a circle like the logo */
+.projects button:hover img,
+.projects button:focus-visible img {
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--accent);
+  animation: spin 6s linear infinite;
 }
+@keyframes spin { to { transform: rotate(360deg); } }
 .projects button:hover .t { color: var(--accent); }
 
 .projects .t { display: block; }
-.projects .r { display: block; font-size: 13px; color: var(--muted); }
+.projects .a { display: block; font-size: 13px; color: var(--muted); }
+.projects .r { display: block; font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
 .projects .d { font-size: 13px; color: var(--muted); white-space: nowrap; }
 
 /* detail view */
@@ -86,11 +92,15 @@ dialog {
   width: min(420px, 92vw);
   background: var(--bg);
   color: var(--ink);
-  box-shadow: 8px 8px 0 var(--accent);
+  border-top: 6px solid var(--accent);
 }
 dialog::backdrop { background: rgba(253, 253, 251, .85); }
 dialog img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; margin-bottom: 16px; }
 dialog h3 { font-size: 24px; letter-spacing: -0.02em; margin: 0 0 4px; line-height: 1.1; }
+dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font-size: 13px; margin: 12px 0 16px; }
+dialog dt { color: var(--muted); }
+dialog dd { margin: 0; }
+dialog dd.role { color: var(--accent); }
 dialog .close {
   all: unset; cursor: pointer;
   position: absolute; top: 4px; right: 12px;
@@ -112,5 +122,6 @@ dialog .close {
 .sound[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
+  .projects button:hover img { animation: none; }
   * { transition: none !important; scroll-behavior: auto !important; }
 }

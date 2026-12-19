@@ -1,15 +1,39 @@
 [
   {
+    "title": "nykryds",
+    "artist": "nykryds.dk, daily crossword",
+    "date": "2026-12-19",
+    "role": "sound design",
+    "link": "https://nykryds.dk",
+    "cover": "covers/nykryds.svg"
+  },
+  {
     "title": "Everything once",
-    "artist": "tigeroak",
+    "artist": "Tigeroak",
     "date": "2026-11-20",
     "role": "electronics, production, guitar",
     "link": "https://tigeroak.bandcamp.com/album/everything-once",
     "cover": "https://f4.bcbits.com/img/a0891935120_5.jpg"
   },
   {
+    "title": "Wanderless",
+    "artist": "Jeppe Hauberg",
+    "date": "2026-10-08",
+    "role": "mastering",
+    "link": "https://open.spotify.com/album/0J2R1Yp0UC31RFRZ1vRrzQ",
+    "cover": "https://i.scdn.co/image/ab67616d0000b27346937d81b41b4867a9f0dacd"
+  },
+  {
+    "title": "WATERCOLOR WORLD",
+    "artist": "Selma",
+    "date": "2026-05-27",
+    "role": "production, mixing, mastering, guitar",
+    "link": "https://open.spotify.com/album/25vxBZw9GqsVDBSsREmk9h",
+    "cover": "https://i.scdn.co/image/ab67616d0000b273b133459684e95d177d6aa0a0"
+  },
+  {
     "title": "Stay Close",
-    "artist": "tigeroak",
+    "artist": "Tigeroak",
     "date": "2024-04-26",
     "role": "guitar, synths, drum programming, production, mixing, mastering",
     "link": "https://tigeroak.bandcamp.com/album/stay-close",
@@ -17,7 +41,7 @@
   },
   {
     "title": "Living and Living",
-    "artist": "tigeroak",
+    "artist": "Tigeroak",
     "date": "2023-02-24",
     "role": "guitar, bass, synths, sound design, production, mixing, artwork",
     "link": "https://tigeroak.bandcamp.com/album/living-and-living",
