@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laurits Steen Møberg · version a</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../../base.css?v=1">
+<link rel="stylesheet" href="../../base.css?v=2">
 <style>
   /* version a: index. a quiet left column, the work as a typeset index on the right */
   body { min-height: 100vh; transition: background-color 1.4s ease; }
@@ -26,17 +26,18 @@
   .more .in { padding-top: 14px; }
   .more p { margin: 0 0 2px; }
   .more .ttl { font-weight: 400; }
-  .more .role { color: var(--red); }
-  .more .go { display: inline-block; margin-top: 6px; color: var(--red); border-bottom: 1px solid currentColor; }
+  .more .role { color: var(--accent); }
+  .more .go { display: inline-block; margin-top: 6px; color: var(--accent); border-bottom: 1px solid currentColor; }
   .player { margin-top: 28px; margin-bottom: 0; align-self: flex-start; }
   main { padding: 36px 56px 120px 0; }
   .group { margin-bottom: 44px; }
-  .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--red); margin: 0 0 12px; }
+  .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
   .row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; width: 100%; text-align: left; padding: 5px 0; }
   .row:focus { outline: none; }
-  .row .a { color: var(--muted); transition: color .3s; }
+  .row .a { color: var(--muted); transition: color 1s ease; }
+  .row, .group h2, .more .role, .more .go { transition: color 1s ease; }
   .row .y { color: var(--muted); font-variant-numeric: tabular-nums; }
-  .row:hover, .row:hover .a, .row.on, .row.on .a { color: var(--red); }
+  .row:hover, .row:hover .a, .row.on, .row.on .a { color: var(--accent); }
   @media (max-width: 760px) {
     .wrap { grid-template-columns: 1fr; }
     aside { position: static; height: auto; }
@@ -70,7 +71,7 @@
 </div>
 <p class="preview-note">version a · <a href="../../">live site</a></p>
 <script type="module">
-  import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, preload, initPlayer } from "../../app.js?v=5";
+  import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, paint, preload, initPlayer } from "../../app.js?v=6";
   setRoot("../../");
   const pl = document.querySelector(".player");
   initPlayer(pl.querySelector("canvas"), pl);
@@ -90,14 +91,14 @@
     current = p;
     imgs.get(p).classList.add("show"); rows.get(p).classList.add("on");
     const c = await tintFor(p);
-    if (current === p && c) document.body.style.backgroundColor = c;
+    if (current === p && c) paint(c);
   }
   function rest() {
     clearTimeout(idle);
     idle = setTimeout(() => {
       if (!current || isOpen) return;
       imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on");
-      current = null; document.body.style.backgroundColor = "";
+      current = null; paint(null);
     }, 2500);
   }
 

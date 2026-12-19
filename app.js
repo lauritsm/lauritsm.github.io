@@ -51,10 +51,30 @@ function toHsl([r, g, b]) {
   return [h * 60, s, l];
 }
 function pageColour(rgb) {
-  const [h, s] = toHsl(rgb);
-  if (s < 0.06) return `hsl(40 6% 86%)`;                 // grey covers get a warm grey
-  return `hsl(${Math.round(h)} ${Math.round(Math.min(85, 35 + s * 70))}% 84%)`;
+  const [h, sat] = toHsl(rgb);
+  if (sat < 0.06) return "hsl(30 4% 22%)";               // black and white covers: a deep warm charcoal
+  return `hsl(${Math.round(h)} ${Math.round(Math.min(95, 60 + sat * 60))}% ${sat > .4 ? 52 : 46}%)`;
 }
+// text colours that read well on a given page colour
+export function inkFor(bg) {
+  const m = /hsl\((\d+) (\d+)% (\d+)%\)/.exec(bg || "");
+  if (!m) return null;
+  const [h, s, l] = [m[1] / 360, m[2] / 100, m[3] / 100];
+  const f = n => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  const lin = c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
+  const L = .2126 * lin(f(0)) + .7152 * lin(f(8)) + .0722 * lin(f(4));
+  // white text unless the colour is light enough for black
+  return L > .32 ? { ink: "#111", muted: "rgba(17,17,17,.6)", accent: "#111" }
+                 : { ink: "#fdfdfb", muted: "rgba(253,253,251,.66)", accent: "#fdfdfb" };
+}
+export function paint(bg) {
+  const st = document.body.style;
+  if (!bg) { st.backgroundColor = ""; for (const v of ["--ink", "--muted", "--accent"]) st.removeProperty(v); return; }
+  const c = inkFor(bg);
+  st.backgroundColor = bg;
+  st.setProperty("--ink", c.ink); st.setProperty("--muted", c.muted); st.setProperty("--accent", c.accent);
+}
+
 const tintCache = new Map();
 export function tintFor(p) {
   if (tintCache.has(p.cover)) return Promise.resolve(tintCache.get(p.cover));
@@ -134,7 +154,7 @@ export async function initPlayer(canvas, button, color = "#d7141a") {
 
   function draw() {
     g.clearRect(0, 0, W, H);
-    g.strokeStyle = color; g.lineWidth = 1;
+    g.strokeStyle = getComputedStyle(button).getPropertyValue("--accent").trim() || color; g.lineWidth = 1;
     g.beginPath();
     if (analyser && !audio.paused) {
       analyser.getByteTimeDomainData(data);

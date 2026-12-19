@@ -1,28 +1,30 @@
 /* shared look for the three preview versions */
 :root { --bg: #fdfdfb; --ink: #111; --muted: #8a8a86; --red: #d7141a; }
+body { --accent: var(--red); }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--ink);
   font: 300 13px/1.5 Helvetica, Arial, sans-serif;
-  transition: background-color .9s ease;
+  transition: background-color 1s ease, color 1s ease;
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
-a:hover { color: var(--red); }
+a:hover { color: var(--accent); }
 a[href^="tel"], a[href^="mailto"] { white-space: nowrap; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
 .logo { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--red); vertical-align: -2px; }
-.muted { color: var(--muted); }
+.muted { color: var(--muted); transition: color 1s ease; }
 
 /* waveform player */
 .player { display: inline-flex; align-items: center; gap: 8px; }
 .player canvas { width: 72px; height: 16px; display: block; }
 .player[data-state="none"] { cursor: default; opacity: .5; }
 .player .lbl::after { content: "sound off"; }
-.player[data-state="on"] .lbl::after { content: "sound on"; color: var(--red); }
+.player { color: var(--ink); transition: color 1s ease; }
+.player[data-state="on"] .lbl::after { content: "sound on"; color: var(--accent); }
 .player[data-state="none"] .lbl::after { content: "music soon"; }
 
 /* detail card */

@@ -6,53 +6,84 @@
 <title>Laurits Steen Møberg</title>
 <meta name="description" content="music Laurits Steen Møberg has worked on">
 <meta property="og:title" content="Laurits Steen Møberg">
-<meta property="og:description" content="music Laurits Steen Møberg has worked on">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="base.css?v=1">
+<link rel="stylesheet" href="base.css?v=2">
 <style>
-  body { text-align: center; transition: background-color 1.4s ease; }
-  header { padding: 40px 24px 0; }
-  .name { font-weight: 400; letter-spacing: .01em; }
-  .intro { max-width: 46ch; margin: 10px auto 0; color: var(--muted); }
-  .intro a { color: var(--ink); }
-  .disc { width: 260px; height: 260px; margin: 56px auto 18px; border-radius: 50%; background: var(--red); position: relative; overflow: hidden; }
-  .disc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
-  .disc img.show { opacity: 1; transition: opacity .5s ease; z-index: 1; }
-  .player { margin: 0 auto 64px; }
-  main { max-width: 520px; margin: 0 auto; padding: 0 24px 140px; }
-  .group { margin-bottom: 40px; }
-  .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
-  .row { display: block; width: 100%; padding: 4px 0; font-size: 15px; }
-  .row .a { color: var(--muted); font-size: 13px; transition: color .3s; }
+  /* version a: index. a quiet left column, the work as a typeset index on the right */
+  body { min-height: 100vh; transition: background-color 1.4s ease; }
+  .wrap { display: grid; grid-template-columns: minmax(260px, 32%) 1fr; min-height: 100vh; }
+  aside { position: sticky; top: 0; height: 100vh; padding: 36px 40px; display: flex; flex-direction: column; }
+  .name { font-weight: 400; }
+  .intro { margin-top: 40px; max-width: 30ch; }
+  .intro p { margin: 0 0 12px; }
+  .intro a { white-space: nowrap; }
+  .stage { margin-top: auto; width: 240px; height: 240px; position: relative; }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+  .stage img.show { opacity: 1; transition: opacity .5s ease; z-index: 1; }
+  /* clicking a title: the info unfolds under the cover */
+  .more { display: grid; grid-template-rows: 0fr; opacity: 0; width: 240px; transition: grid-template-rows .6s cubic-bezier(.45,0,.25,1), opacity .6s ease; }
+  .more.open { grid-template-rows: 1fr; opacity: 1; }
+  .more > div { overflow: hidden; }
+  .more .in { padding-top: 14px; }
+  .more p { margin: 0 0 2px; }
+  .more .ttl { font-weight: 400; }
+  .more .role { color: var(--accent); }
+  .more .go { display: inline-block; margin-top: 6px; color: var(--accent); border-bottom: 1px solid currentColor; }
+  .player { margin-top: 28px; margin-bottom: 0; align-self: flex-start; }
+  main { padding: 36px 56px 120px 0; }
+  .group { margin-bottom: 44px; }
+  .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; width: 100%; text-align: left; padding: 5px 0; }
   .row:focus { outline: none; }
-  .row.on, .row.on .a, .row:hover, .row:hover .a { color: var(--red); }
+  .row .a { color: var(--muted); transition: color 1s ease; }
+  .row, .group h2, .more .role, .more .go { transition: color 1s ease; }
+  .row .y { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row:hover, .row:hover .a, .row.on, .row.on .a { color: var(--accent); }
+  @media (max-width: 760px) {
+    .wrap { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; }
+    .stage { display: none; }
+    main { padding: 0 24px 80px; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="name">Laurits Steen Møberg</div>
-  <!-- EDIT ME: the about text goes in this line -->
-  <p class="intro">[a few lines about you go here.]<br><a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a> · <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a> · <a href="tel:+4529867765">+45 29 86 77 65</a></p>
-  <div class="disc" id="disc"></div>
-  <button class="player" data-player><canvas></canvas><span class="lbl"></span></button>
-</header>
-<main id="list"></main>
+<div class="wrap">
+  <aside>
+    <div><span class="logo"></span>&nbsp; <span class="name">Laurits Steen Møberg</span></div>
+    <div class="intro">
+      <!-- EDIT ME: the about text goes here -->
+      <p>[a few lines about you go here. who you are, what you play, who you work with.]</p>
+      <p><a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a><br>
+         <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br>
+         <a href="tel:+4529867765">+45 29 86 77 65</a></p>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="more" id="more" aria-live="polite"><div><div class="in">
+      <p class="ttl"></p>
+      <p class="muted artist"></p>
+      <p class="role"></p>
+      <p class="muted date"></p>
+      <a class="go" target="_blank" rel="noopener"></a>
+    </div></div></div>
+    <button class="player" data-player><canvas></canvas><span class="lbl"></span></button>
+  </aside>
+  <main id="list"></main>
+</div>
 <script type="module">
-  import { loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, dotCursor } from "./app.js?v=5";
+  import { prettyDate, loadProjects, groupProjects, el, tintFor, paint, preload, initPlayer } from "./app.js?v=6";
   const pl = document.querySelector(".player");
   initPlayer(pl.querySelector("canvas"), pl);
-  dotCursor();
 
   const list = await loadProjects();
   preload(list);
-  const disc = document.getElementById("disc");
-  const imgs = new Map();
-  for (const p of list) { const i = el("img"); i.src = p.cover; i.alt = ""; disc.append(i); imgs.set(p, i); }
+  const stage = document.getElementById("stage");
+  const imgs = new Map(), rows = new Map();
+  for (const p of list) { const i = el("img"); i.src = p.cover; i.alt = ""; stage.append(i); imgs.set(p, i); }
 
-  // the last cover you hovered stays in the circle. after a while with
-  // nothing hovered, the circle quietly goes back to red.
-  let current = null, rows = new Map(), idle;
+  // the last cover you hovered stays a moment, then the column empties again
+  let current = null, idle, isOpen = false;
   async function show(p) {
     clearTimeout(idle);
     if (current === p) return;
@@ -60,16 +91,36 @@
     current = p;
     imgs.get(p).classList.add("show"); rows.get(p).classList.add("on");
     const c = await tintFor(p);
-    if (current === p && c) document.body.style.backgroundColor = c;
+    if (current === p && c) paint(c);
   }
   function rest() {
     clearTimeout(idle);
     idle = setTimeout(() => {
-      if (!current) return;
+      if (!current || isOpen) return;
       imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on");
-      current = null; document.body.style.backgroundColor = "";
+      current = null; paint(null);
     }, 2500);
   }
+
+  // clicking a title: its info unfolds under the cover
+  const more = document.getElementById("more");
+  async function open(p) {
+    isOpen = false; await show(p); isOpen = true;
+    more.querySelector(".ttl").textContent = p.title;
+    more.querySelector(".artist").textContent = p.artist || "";
+    more.querySelector(".role").textContent = p.role;
+    more.querySelector(".date").textContent = prettyDate(p.date);
+    const go = more.querySelector(".go");
+    go.href = p.link || "#"; go.hidden = !p.link;
+    go.textContent = /spotify|bandcamp|apple|youtube|tidal|soundcloud|deezer/.test(p.link || "") ? "listen" : "visit";
+    more.classList.add("open");
+  }
+  function close() {
+    if (!isOpen) return;
+    isOpen = false; more.classList.remove("open"); rest();
+  }
+  addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  addEventListener("click", e => { if (isOpen && !e.target.closest(".go, .row, [data-player]")) close(); });
 
   const main = document.getElementById("list");
   for (const [name, ps] of groupProjects(list)) {
@@ -77,13 +128,12 @@
     g.append(el("h2", null, name));
     for (const p of ps) {
       const b = el("button", "row");
-      b.append(el("span", "t", p.title));
-      if (p.artist) b.append(document.createTextNode("  "), el("span", "a", p.artist));
+      b.append(el("span", "t", p.title), el("span", "a", p.artist || ""), el("span", "y", p.date.slice(0, 4)));
       rows.set(p, b);
-      b.addEventListener("mouseenter", () => show(p));
-      b.addEventListener("focus", () => show(p));
-      b.addEventListener("mouseleave", rest);
-      b.addEventListener("click", () => openCard(p));
+      b.addEventListener("mouseenter", () => { if (!isOpen) show(p); });
+      b.addEventListener("focus", () => { if (!isOpen) show(p); });
+      b.addEventListener("mouseleave", () => { if (!isOpen) rest(); });
+      b.addEventListener("click", () => { if (isOpen && current === p) close(); else open(p); });
       g.append(b);
     }
     main.append(g);
