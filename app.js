@@ -194,14 +194,5 @@ export async function initPlayer(canvas, button, color = "#d7141a") {
   for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, kick, true);
 }
 
-/* ---------- cursor: the system cursor itself is swapped for a small red dot,
-   and a thin red ring over anything you can click. because the browser draws it,
-   it never lags or flickers. ---------- */
-export function dotCursor() {
-  const base = ROOT;
-  const st = document.createElement("style");
-  st.textContent = `
-    html, body, #big { cursor: url("${base}cursor-dot.png") 8 8, auto; }
-    a, button, [data-hover], #big .go, #big .x { cursor: url("${base}cursor-ring.png") 14 14, pointer; }`;
-  document.head.append(st);
-}
+/* ---------- cursor: none. the site uses the computer's normal pointer. ---------- */
+export function dotCursor() {}
