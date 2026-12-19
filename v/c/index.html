@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Laurits Steen Møberg · version c</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../base.css?v=2">
+<link rel="stylesheet" href="../base.css?v=3">
 <style>
   /* version c: the table. the whole width, roles as columns, covers left behind where you hover */
   header { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; padding: 28px 32px; align-items: start; }
@@ -39,7 +39,7 @@
 <main id="list"></main>
 <p class="preview-note"><a href="../a/">a</a> · <a href="../b/">b</a> · version c · <a href="../../">live site</a></p>
 <script type="module">
-  import { loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, softCursor } from "../shared.js?v=2";
+  import { loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, softCursor } from "../shared.js?v=3";
   const list = await loadProjects();
   preload(list);
   const trail = document.getElementById("trail");
