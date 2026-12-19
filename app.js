@@ -201,7 +201,7 @@ export function dotCursor() {
   const base = ROOT;
   const st = document.createElement("style");
   st.textContent = `
-    html, body, #big { cursor: url("${base}cursor-dot.svg") 8 8, auto; }
-    a, button, [data-hover], #big .go, #big .x { cursor: url("${base}cursor-ring.svg") 14 14, pointer; }`;
+    html, body, #big { cursor: url("${base}cursor-dot.png") 8 8, auto; }
+    a, button, [data-hover], #big .go, #big .x { cursor: url("${base}cursor-ring.png") 14 14, pointer; }`;
   document.head.append(st);
 }
