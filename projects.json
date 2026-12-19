@@ -2,7 +2,7 @@
   {
     "title": "nykryds",
     "artist": "nykryds.dk, daily crossword",
-    "date": "2026-12-19",
+    "date": "2026-12-05",
     "role": "sound design",
     "link": "https://nykryds.dk",
     "cover": "covers/nykryds.svg"
@@ -24,7 +24,7 @@
     "cover": "https://i.scdn.co/image/ab67616d0000b27346937d81b41b4867a9f0dacd"
   },
   {
-    "title": "WATERCOLOR WORLD",
+    "title": "watercolor world",
     "artist": "Selma",
     "date": "2026-05-27",
     "role": "production, mixing, mastering, guitar",
@@ -38,6 +38,14 @@
     "role": "guitar, synths, drum programming, production, mixing, mastering",
     "link": "https://tigeroak.bandcamp.com/album/stay-close",
     "cover": "https://f4.bcbits.com/img/a1789326230_5.jpg"
+  },
+  {
+    "title": "The Words Around Me",
+    "artist": "lyd-lau",
+    "date": "2023-10-06",
+    "role": "my own project",
+    "link": "https://open.spotify.com/album/2i37EaRIXeFHMbwQmEJUIu",
+    "cover": "https://i.scdn.co/image/ab67616d0000b2732f2b3b74a4a6ab664aaaa1a3"
   },
   {
     "title": "Living and Living",
