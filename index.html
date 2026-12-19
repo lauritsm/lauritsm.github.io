@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laurits Steen Møberg</title>
 <meta name="description" content="music Laurits Steen Møberg has worked on">
@@ -72,7 +73,7 @@
   <main id="list"></main>
 </div>
 <script type="module">
-  import { prettyDate, loadProjects, groupProjects, el, tintFor, paint, preload, initPlayer } from "./app.js?v=6";
+  import { prettyDate, loadProjects, groupProjects, el, tintFor, paint, preload, initPlayer } from "./app.js?v=7";
   const pl = document.querySelector(".player");
   initPlayer(pl.querySelector("canvas"), pl);
 
@@ -90,15 +91,13 @@
     if (current) { imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on"); }
     current = p;
     imgs.get(p).classList.add("show"); rows.get(p).classList.add("on");
-    const c = await tintFor(p);
-    if (current === p && c) paint(c);
   }
   function rest() {
     clearTimeout(idle);
     idle = setTimeout(() => {
       if (!current || isOpen) return;
       imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on");
-      current = null; paint(null);
+      current = null;
     }, 2500);
   }
 
@@ -114,10 +113,13 @@
     go.href = p.link || "#"; go.hidden = !p.link;
     go.textContent = /spotify|bandcamp|apple|youtube|tidal|soundcloud|deezer/.test(p.link || "") ? "listen" : "visit";
     more.classList.add("open");
+    // the page only takes on the cover's colour once you click
+    const c = await tintFor(p);
+    if (isOpen && current === p && c) paint(c);
   }
   function close() {
     if (!isOpen) return;
-    isOpen = false; more.classList.remove("open"); rest();
+    isOpen = false; more.classList.remove("open"); paint(null); rest();
   }
   addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   addEventListener("click", e => { if (isOpen && !e.target.closest(".go, .row, [data-player]")) close(); });
