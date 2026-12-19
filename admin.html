@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>admin · laurits</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  label { display: block; margin: 14px 0 4px; }
+  input[type=text], input[type=url], input[type=date], input[type=password] {
+    width: 100%; font: inherit; padding: 8px; border: 2px solid var(--ink); background: #fff;
+  }
+  button.go { font: inherit; padding: 8px 16px; margin-top: 18px; background: var(--ink); color: var(--bg); border: 0; cursor: pointer; }
+  button.go:hover { background: var(--accent); }
+  button.go:disabled { opacity: .5; cursor: wait; }
+  #status { margin-top: 14px; }
+  .row { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid #e4e2dc; }
+  .row img { width: 40px; height: 40px; object-fit: cover; }
+  .row span { flex: 1; }
+  .row button { font: inherit; font-size: 13px; background: none; border: 0; color: var(--accent); cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>admin</h1><p class="small"><a href="./">← back to the site</a></p></header>
+
+  <section id="login">
+    <h2>key</h2>
+    <p class="small">paste your github key once. it stays in this browser only.</p>
+    <input type="password" id="token" placeholder="github_pat_…">
+    <button class="go" id="save-token">save</button>
+  </section>
+
+  <section id="add" hidden>
+    <h2>add a project</h2>
+    <form id="form">
+      <label>title <input type="text" name="title" required></label>
+      <label>release date <input type="date" name="date" required></label>
+      <label>your role <input type="text" name="role" placeholder="producer, guitar" required></label>
+      <label>listen link <input type="url" name="link" placeholder="https://…"></label>
+      <label>cover art <input type="file" name="cover" accept="image/*" required></label>
+      <button class="go" type="submit">add it</button>
+    </form>
+    <p id="status" class="small"></p>
+  </section>
+
+  <section id="list" hidden>
+    <h2>on the site now</h2>
+    <div id="rows"></div>
+  </section>
+
+  <section id="music" hidden>
+    <h2>background music</h2>
+    <p class="small" id="music-now"></p>
+    <input type="file" id="music-file" accept="audio/*">
+    <button class="go" id="music-go">upload</button>
+    <p id="music-status" class="small"></p>
+  </section>
+
+  <p class="small"><a href="#" id="logout" hidden>forget key</a></p>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

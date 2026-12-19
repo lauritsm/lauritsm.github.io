@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>laurits</title>
+<meta name="description" content="music laurits has worked on">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>laurits</h1>
+    <nav><a href="#work">work</a> <a href="#about">about</a> <a href="#contact">contact</a></nav>
+  </header>
+
+  <section id="work">
+    <h2>things i've worked on</h2>
+    <ol id="projects" class="projects"></ol>
+    <noscript><p>the list needs javascript, sorry.</p></noscript>
+  </section>
+
+  <section id="about">
+    <h2>about</h2>
+    <!-- EDIT ME: write a few lines about yourself here -->
+    <p class="small">[a few lines about you go here. who you are, what you play, who you work with. i'll put your own words in once you send them.]</p>
+  </section>
+
+  <section id="contact">
+    <h2>contact</h2>
+    <!-- EDIT ME: your email and links -->
+    <p><a href="mailto:you@example.com">you@example.com</a></p>
+    <p class="small">[instagram / bandcamp / whatever you want here]</p>
+  </section>
+
+  <footer class="small">© laurits</footer>
+</main>
+
+<dialog id="detail">
+  <button class="close" aria-label="close">×</button>
+  <img id="d-cover" alt="">
+  <h3 id="d-title"></h3>
+  <p id="d-meta" class="small"></p>
+  <p><a id="d-link" target="_blank" rel="noopener">listen →</a></p>
+</dialog>
+
+<button id="sound" class="sound" aria-pressed="false" hidden>♪ <span>sound off</span></button>
+<audio id="bgm" loop preload="auto"></audio>
+
+<script src="main.js"></script>
+</body>
+</html>
