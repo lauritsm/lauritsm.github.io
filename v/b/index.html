@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Laurits Steen Møberg · version b</title>
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../base.css?v=2">
 <style>
   /* version b: the circle. one big red circle in the middle; hovering a project shows its cover inside it */
   body { text-align: center; }
@@ -36,7 +36,7 @@
 <main id="list"></main>
 <p class="preview-note"><a href="../a/">a</a> · version b · <a href="../c/">c</a> · <a href="../../">live site</a></p>
 <script type="module">
-  import { loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, softCursor } from "../shared.js";
+  import { loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, softCursor } from "../shared.js?v=2";
   const list = await loadProjects();
   preload(list);
   const disc = document.getElementById("disc");
