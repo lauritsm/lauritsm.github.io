@@ -21,6 +21,7 @@ every project is one entry in `projects.json`:
 ```json
 {
   "title": "song or record name",
+  "artist": "tigeroak",
   "date": "2026-11-01",
   "role": "producer, keys",
   "link": "https://open.spotify.com/…",
@@ -28,7 +29,7 @@ every project is one entry in `projects.json`:
 }
 ```
 
-put the cover image in `covers/`. order doesn't matter, the site sorts newest first.
+put the cover image in `covers/` (or use a full image url). `artist` is optional. order doesn't matter, the site sorts newest first.
 
 ## other things
 

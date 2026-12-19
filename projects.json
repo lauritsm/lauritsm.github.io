@@ -1,9 +1,26 @@
 [
   {
-    "title": "Placeholder project (replace me)",
-    "date": "2026-11-01",
-    "role": "your role here, e.g. producer, keys",
-    "link": "https://open.spotify.com/",
-    "cover": "covers/placeholder.svg"
+    "title": "Everything once",
+    "artist": "tigeroak",
+    "date": "2026-11-20",
+    "role": "electronics, production, guitar",
+    "link": "https://tigeroak.bandcamp.com/album/everything-once",
+    "cover": "https://f4.bcbits.com/img/a0891935120_5.jpg"
+  },
+  {
+    "title": "Stay Close",
+    "artist": "tigeroak",
+    "date": "2026-11-06",
+    "role": "guitar, synths, drum programming, production, mixing, mastering",
+    "link": "https://tigeroak.bandcamp.com/album/stay-close-2",
+    "cover": "https://f4.bcbits.com/img/a3940635530_5.jpg"
+  },
+  {
+    "title": "Living and Living",
+    "artist": "tigeroak",
+    "date": "2023-02-24",
+    "role": "guitar, bass, synths, sound design, production, mixing, artwork",
+    "link": "https://tigeroak.bandcamp.com/album/living-and-living",
+    "cover": "https://f4.bcbits.com/img/a4221888836_5.jpg"
   }
 ]

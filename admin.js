@@ -83,7 +83,7 @@ async function renderList() {
       const cur = await readProjects();
       const keep = cur.list.filter(x => !(x.title === p.title && x.date === p.date));
       await saveProjects(keep, cur.sha, `remove ${p.title}`);
-      if (p.cover.startsWith("covers/") && !p.cover.endsWith("placeholder.svg")) await deleteFile(p.cover, `remove cover for ${p.title}`);
+      if (p.cover.startsWith("covers/")) await deleteFile(p.cover, `remove cover for ${p.title}`);
       renderList();
     });
     row.append(img, t, del); rows.append(row);
@@ -121,6 +121,7 @@ $("form").addEventListener("submit", async e => {
   try {
     const p = {
       title: fd.get("title").trim(),
+      artist: fd.get("artist").trim(),
       date: fd.get("date"),
       role: fd.get("role").trim(),
       link: fd.get("link").trim(),

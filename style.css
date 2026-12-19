@@ -109,3 +109,8 @@ dialog .close {
 }
 .sound[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .sound:hover { background: var(--ink); color: var(--bg); }
+.sound[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}

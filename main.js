@@ -29,7 +29,7 @@ function openDetail(p) {
   document.getElementById("d-cover").src = p.cover;
   document.getElementById("d-cover").alt = `cover of ${p.title}`;
   document.getElementById("d-title").textContent = p.title;
-  document.getElementById("d-meta").textContent = `${p.role} · ${prettyDate(p.date)}`;
+  document.getElementById("d-meta").textContent = [p.artist, p.role, prettyDate(p.date)].filter(Boolean).join(" · ");
   const a = document.getElementById("d-link");
   a.href = p.link;
   a.hidden = !p.link;
@@ -46,7 +46,7 @@ loadJSON("projects.json", []).then(projects => {
     const img = el("img");
     img.src = p.cover; img.alt = ""; img.loading = "lazy";
     const mid = el("span");
-    mid.append(el("span", "t", p.title), el("span", "r", p.role));
+    mid.append(el("span", "t", p.title), el("span", "r", [p.artist, p.role].filter(Boolean).join(" · ")));
     b.append(img, mid, el("span", "d", prettyDate(p.date)));
     b.addEventListener("click", () => openDetail(p));
     li.append(b);
@@ -67,15 +67,24 @@ function setUI(playing) {
   label.textContent = playing ? "sound on" : "sound off";
 }
 
+// fade in gently instead of starting at full volume
+function fadeIn(target = 0.35) {
+  audio.volume = 0;
+  const step = () => {
+    audio.volume = Math.min(target, audio.volume + 0.02);
+    if (audio.volume < target && !audio.paused) setTimeout(step, 80);
+  };
+  step();
+}
+
 async function tryPlay() {
-  try { await audio.play(); setUI(true); return true; }
+  try { await audio.play(); fadeIn(); setUI(true); return true; }
   catch { setUI(false); return false; }
 }
 
 loadJSON("site.json", {}).then(async site => {
   if (!site.music) return;
   audio.src = site.music;
-  audio.volume = 0.35;
   btn.hidden = false;
   if (userMuted) return;
   if (await tryPlay()) return;
