@@ -30,8 +30,7 @@
   .row.on, .row.on .a, .row:hover, .row:hover .a { color: var(--red); }
 
   /* the big view: grows out of the circle */
-  #big { position: fixed; inset: 0; z-index: 50; display: none; 
-         clip-path: circle(var(--r0) at var(--cx) var(--cy)); }
+  #big { position: fixed; inset: 0; z-index: 50; display: none; }
   #big.open { display: block; }
   #big .art { position: absolute; object-fit: cover; will-change: transform; }
   #big .info { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; }
@@ -142,7 +141,8 @@
     const far = Math.hypot(Math.max(d.cx, innerWidth - d.cx), Math.max(d.cy, innerHeight - d.cy));
     const s = d.w / f.size;
     anims = [
-      big.animate([{ clipPath: `circle(${d.r}px at ${d.cx}px ${d.cy}px)` }, { clipPath: `circle(${far}px at ${d.cx}px ${d.cy}px)` }], { duration: DUR, easing: EASE, fill: "forwards" }),
+      // the page colour simply fades in underneath, no spreading
+      big.animate([{ backgroundColor: "rgba(0,0,0,0)" }, { backgroundColor: big.style.background }], { duration: DUR, easing: "ease", fill: "forwards" }),
       art.animate([
         { transform: `translate(${d.left - f.left}px, ${d.top - f.top}px) scale(${s})`, transformOrigin: "0 0", borderRadius: "50%" },
         { transform: "none", transformOrigin: "0 0", borderRadius: "0%" }
