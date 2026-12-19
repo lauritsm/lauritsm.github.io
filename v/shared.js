@@ -111,7 +111,7 @@ export async function initPlayer(canvas, button, color = "#d7141a") {
   const W = canvas.clientWidth, H = canvas.clientHeight;
   canvas.width = W * dpr; canvas.height = H * dpr; g.scale(dpr, dpr);
 
-  let analyser = null, data = null, t = 0;
+  let analyser = null, data = null, t = 0, level = 0.05;
   const audio = new Audio();
   audio.loop = true;
   const hasMusic = !!site.music;
@@ -125,9 +125,14 @@ export async function initPlayer(canvas, button, color = "#d7141a") {
     g.beginPath();
     if (analyser && !audio.paused) {
       analyser.getByteTimeDomainData(data);
+      // quiet music would draw an almost flat line, so scale it up to fill the space
+      let peak = 0;
+      for (let i = 0; i < data.length; i++) peak = Math.max(peak, Math.abs(data[i] - 128) / 128);
+      level += (peak - level) * 0.08;
+      const gain = Math.min(14, 0.9 / Math.max(level, 0.01));
       for (let i = 0; i < data.length; i++) {
         const x = (i / (data.length - 1)) * W;
-        const y = H / 2 + ((data[i] - 128) / 128) * (H / 2) * 0.95;
+        const y = H / 2 + Math.max(-1, Math.min(1, ((data[i] - 128) / 128) * gain)) * (H / 2) * 0.95;
         i ? g.lineTo(x, y) : g.moveTo(x, y);
       }
     } else {
