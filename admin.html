@@ -38,8 +38,11 @@
     <form id="form">
       <label>title <input type="text" name="title" required></label>
       <label>artist / band <span class="small">(optional)</span> <input type="text" name="artist" placeholder="Tigeroak"></label>
+      <label>group <select name="group" required style="width:100%;font:inherit;padding:8px;border:2px solid var(--ink);background:#fff">
+        <option>solo</option><option>band</option><option>production</option><option>mixing</option><option>mastering</option><option>sound design</option>
+      </select></label>
       <label>release date <input type="date" name="date" required></label>
-      <label>your role <input type="text" name="role" placeholder="producer, guitar" required></label>
+      <label>your role <span class="small">(shown when someone clicks it)</span> <input type="text" name="role" placeholder="production, guitar" required></label>
       <label>listen link <input type="url" name="link" placeholder="https://…"></label>
       <label>cover art <input type="file" name="cover" accept="image/*" required></label>
       <button class="go" type="submit">add it</button>

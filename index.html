@@ -8,54 +8,85 @@
 <meta property="og:title" content="Laurits Steen Møberg">
 <meta property="og:description" content="music Laurits Steen Møberg has worked on">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#fdfdfb">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="base.css?v=1">
+<style>
+  body { text-align: center; transition: background-color 1.4s ease; }
+  header { padding: 40px 24px 0; }
+  .name { font-weight: 400; letter-spacing: .01em; }
+  .intro { max-width: 46ch; margin: 10px auto 0; color: var(--muted); }
+  .intro a { color: var(--ink); }
+  .disc { width: 260px; height: 260px; margin: 56px auto 18px; border-radius: 50%; background: var(--red); position: relative; overflow: hidden; }
+  .disc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; }
+  .disc img.show { opacity: 1; transition: opacity .5s ease; z-index: 1; }
+  .player { margin: 0 auto 64px; }
+  main { max-width: 520px; margin: 0 auto; padding: 0 24px 140px; }
+  .group { margin-bottom: 40px; }
+  .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--red); margin: 0 0 14px; }
+  .row { display: block; width: 100%; padding: 4px 0; font-size: 15px; }
+  .row .a { color: var(--muted); font-size: 13px; transition: color .3s; }
+  .row.on, .row.on .a, .row:hover, .row:hover .a { color: var(--red); }
+</style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Laurits Steen Møberg</h1>
-    <nav><a href="#work">work</a> <a href="#about">about</a> <a href="#contact">contact</a></nav>
-  </header>
+<header>
+  <div class="name">Laurits Steen Møberg</div>
+  <!-- EDIT ME: the about text goes in this line -->
+  <p class="intro">[a few lines about you go here.]<br><a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a> · <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a> · <a href="tel:+4529867765">+45 29 86 77 65</a></p>
+  <div class="disc" id="disc"></div>
+  <button class="player" data-player><canvas></canvas><span class="lbl"></span></button>
+</header>
+<main id="list"></main>
+<script type="module">
+  import { loadProjects, groupProjects, el, tintFor, preload, openCard, initPlayer, dotCursor } from "./app.js?v=1";
+  const pl = document.querySelector(".player");
+  initPlayer(pl.querySelector("canvas"), pl);
+  dotCursor();
 
-  <section id="work">
-    <h2>things i've worked on</h2>
-    <ol id="projects" class="projects"></ol>
-    <noscript><p>the list needs javascript, sorry.</p></noscript>
-  </section>
+  const list = await loadProjects();
+  preload(list);
+  const disc = document.getElementById("disc");
+  const imgs = new Map();
+  for (const p of list) { const i = el("img"); i.src = p.cover; i.alt = ""; disc.append(i); imgs.set(p, i); }
 
-  <section id="about">
-    <h2>about</h2>
-    <!-- EDIT ME: write a few lines about yourself here -->
-    <p class="small">[a few lines about you go here. who you are, what you play, who you work with. i'll put your own words in once you send them.]</p>
-  </section>
+  // the last cover you hovered stays in the circle. after a while with
+  // nothing hovered, the circle quietly goes back to red.
+  let current = null, rows = new Map(), idle;
+  async function show(p) {
+    clearTimeout(idle);
+    if (current === p) return;
+    if (current) { imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on"); }
+    current = p;
+    imgs.get(p).classList.add("show"); rows.get(p).classList.add("on");
+    const c = await tintFor(p);
+    if (current === p && c) document.body.style.backgroundColor = c;
+  }
+  function rest() {
+    clearTimeout(idle);
+    idle = setTimeout(() => {
+      if (!current) return;
+      imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on");
+      current = null; document.body.style.backgroundColor = "";
+    }, 7000);
+  }
 
-  <section id="contact">
-    <h2>contact</h2>
-    <p><a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a></p>
-    <p><a href="tel:+4529867765">+45 29 86 77 65</a></p>
-    <p><a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a></p>
-  </section>
-
-  <footer class="small">© Laurits Steen Møberg</footer>
-</main>
-
-<dialog id="detail">
-  <button class="close" aria-label="close">×</button>
-  <img id="d-cover" alt="">
-  <h3 id="d-title"></h3>
-  <dl>
-    <dt>artist</dt><dd id="d-artist"></dd>
-    <dt>my role</dt><dd id="d-role" class="role"></dd>
-    <dt>released</dt><dd id="d-date"></dd>
-  </dl>
-  <p><a id="d-link" target="_blank" rel="noopener">listen →</a></p>
-</dialog>
-
-<button id="sound" class="sound" aria-pressed="false" hidden>♪ <span>sound off</span></button>
-<audio id="bgm" loop preload="auto"></audio>
-
-<script src="main.js?v=8" defer></script>
+  const main = document.getElementById("list");
+  for (const [name, ps] of groupProjects(list)) {
+    const g = el("section", "group");
+    g.append(el("h2", null, name));
+    for (const p of ps) {
+      const b = el("button", "row");
+      b.append(el("span", "t", p.title));
+      if (p.artist) b.append(document.createTextNode("  "), el("span", "a", p.artist));
+      rows.set(p, b);
+      b.addEventListener("mouseenter", () => show(p));
+      b.addEventListener("focus", () => show(p));
+      b.addEventListener("mouseleave", rest);
+      b.addEventListener("click", () => openCard(p));
+      g.append(b);
+    }
+    main.append(g);
+  }
+</script>
 </body>
 </html>

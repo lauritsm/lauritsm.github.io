@@ -125,6 +125,7 @@ $("form").addEventListener("submit", async e => {
     const p = {
       title: sentenceCase(fd.get("title").trim()),
       artist: fd.get("artist").trim(),
+      group: fd.get("group"),
       date: fd.get("date"),
       role: fd.get("role").trim(),
       link: fd.get("link").trim(),
