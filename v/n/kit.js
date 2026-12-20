@@ -114,7 +114,7 @@ export async function buildWork({ featured, list, stage, player }) {
   const dotEl = document.createElementNS(svgNS, "circle"); dotEl.setAttribute("r", 4.5);
   wire.append(line, dotEl);
   document.body.append(wire);
-  let picked = null;
+  let picked = null, shape = null;
   const textBits = () => list.closest("main").querySelectorAll(".row .top, .row .l, .feat img, .feat .txt > span, h2, .label");
   function route() {
     const isFeat = picked.classList.contains("feat");
@@ -125,15 +125,18 @@ export async function buildWork({ featured, list, stage, player }) {
     const blocks = [...textBits()].map(n => n.getBoundingClientRect())
       .filter(r => r.width && r.right > gx && r.left < b.left && r.bottom > b.top && r.top < b.bottom);
     const free = y => blocks.every(r => y < r.top - 4 || y > r.bottom + 4);
-    let y2 = null;
-    const mid = Math.max(b.top + 14, Math.min(y1, b.bottom - 14));
-    for (let d = 0; d < b.height && y2 === null; d += 2)
-      for (const y of [mid + d, mid - d]) if (y2 === null && y > b.top + 8 && y < b.bottom - 8 && free(y)) y2 = y;
-    if (y2 === null) y2 = b.top + 14;
-    // down the gutter, a soft bend, then across to the box
+    // every free gap beside the box, then a random one (kept for as long as the box is open)
+    const gaps = [];
+    for (let y = b.top + 10; y < b.bottom - 10; y += 2) if (free(y)) gaps.push(y);
+    if (!shape) shape = { pick: Math.random(), r: 25 + Math.random() * 70, sway: (Math.random() * 2 - 1), bend: Math.random() };
+    const y2 = gaps.length ? gaps[Math.floor(shape.pick * gaps.length)] : b.top + 14;
+    // down the empty strip left of the list with a random sway, a soft random bend, then across
     const dy = y2 - y1, sgn = Math.sign(dy) || 1;
-    const r = Math.max(0, Math.min(60, Math.abs(dy), b.left - gx - 10));
-    line.setAttribute("d", `M ${gx} ${y1} L ${gx} ${y2 - sgn * r} C ${gx} ${y2 - sgn * r * .45}, ${gx + r * .45} ${y2}, ${gx + r} ${y2} L ${b.left} ${y2}`);
+    const r = Math.max(0, Math.min(shape.r, Math.abs(dy) * .8, b.left - gx - 10));
+    const swayX = gx - 8 - Math.abs(shape.sway) * Math.min(70, Math.abs(dy) * .25);
+    const ym = y2 - sgn * r;
+    const k1 = .2 + shape.bend * .6;
+    line.setAttribute("d", `M ${gx} ${y1} C ${swayX} ${y1 + (ym - y1) * .33}, ${swayX} ${y1 + (ym - y1) * .66}, ${gx} ${ym} C ${gx} ${y2 - sgn * r * (1 - k1)}, ${gx + r * k1} ${y2}, ${gx + r} ${y2} L ${b.left} ${y2}`);
     dotEl.setAttribute("cx", gx); dotEl.setAttribute("cy", y1);
   }
   const tie = () => {
@@ -194,7 +197,7 @@ export async function buildWork({ featured, list, stage, player }) {
     if (!(isOpen && current === p)) return;
     if (c) { lastTint = paint(c, p.invert); box.style.background = lastTint.bg; }
     document.querySelectorAll(".box.ghost").forEach(g => g.style.backgroundColor = box.style.background);
-    picked?.classList.remove("picked"); picked = node; node.classList.add("picked");
+    picked?.classList.remove("picked"); picked = node; node.classList.add("picked"); shape = null;
     box.offsetWidth; box.classList.add("in");     // fades in together with the page colour
   }
   // the old box and its line linger and fade out slowly
