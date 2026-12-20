@@ -105,21 +105,37 @@ export async function buildWork({ featured, list, stage, player }) {
     <div class="b-play"><canvas></canvas></div>
     <a class="b-go" target="_blank" rel="noopener"></a>`;
   document.body.append(box);
-  // a dot marks the project you pressed, and a thin line runs from it to its box
+  // a dot marks the project you pressed, and a thin line runs from it to its box.
+  // the line keeps to the empty gutter left of the list and the gaps between
+  // rows, so it never crosses any text.
   const svgNS = "http://www.w3.org/2000/svg";
   const wire = document.createElementNS(svgNS, "svg"); wire.classList.add("wire");
-  const line = document.createElementNS(svgNS, "line"); wire.append(line);
+  const line = document.createElementNS(svgNS, "polyline");
+  const dotEl = document.createElementNS(svgNS, "circle"); dotEl.setAttribute("r", 4.5);
+  wire.append(line, dotEl);
   document.body.append(wire);
   let picked = null;
+  const textBits = () => list.closest("main").querySelectorAll(".row .top, .row .l, .feat img, .feat .txt > span, h2, .label");
+  function route() {
+    const isFeat = picked.classList.contains("feat");
+    const ref = (isFeat ? picked.querySelector(".t") : picked).getBoundingClientRect();
+    const gx = list.closest("main").getBoundingClientRect().left - 12.5;   // the dot's x, in the gutter
+    const y1 = ref.top + (isFeat ? ref.height / 2 : 11);
+    const b = box.getBoundingClientRect();
+    const blocks = [...textBits()].map(n => n.getBoundingClientRect())
+      .filter(r => r.width && r.right > gx && r.left < b.left && r.bottom > b.top && r.top < b.bottom);
+    const free = y => blocks.every(r => y < r.top - 4 || y > r.bottom + 4);
+    let y2 = null;
+    const mid = Math.max(b.top + 14, Math.min(y1, b.bottom - 14));
+    for (let d = 0; d < b.height && y2 === null; d += 2)
+      for (const y of [mid + d, mid - d]) if (y2 === null && y > b.top + 8 && y < b.bottom - 8 && free(y)) y2 = y;
+    if (y2 === null) y2 = b.top + 14;
+    line.setAttribute("points", `${gx},${y1} ${gx},${y2} ${b.left},${y2}`);
+    dotEl.setAttribute("cx", gx); dotEl.setAttribute("cy", y1);
+  }
   const tie = () => {
-    if (isOpen && picked && box.classList.contains("in")) {
-      const isFeat = picked.classList.contains("feat");
-      const d = (isFeat ? picked.querySelector(".txt") : picked).getBoundingClientRect(), b = box.getBoundingClientRect();
-      const x1 = d.left - 12.5, y1 = d.top + (isFeat ? 13 : 11);     // the dot, just left of the title
-      const x2 = Math.max(b.left, Math.min(x1, b.right)), y2 = Math.max(b.top, Math.min(y1, b.bottom));
-      line.setAttribute("x1", x1); line.setAttribute("y1", y1); line.setAttribute("x2", x2); line.setAttribute("y2", y2);
-      wire.classList.add("on");
-    } else wire.classList.remove("on");
+    if (isOpen && picked && box.classList.contains("in")) { route(); wire.classList.add("on"); }
+    else wire.classList.remove("on");
     requestAnimationFrame(tie);
   };
   queueMicrotask(tie);
@@ -154,11 +170,13 @@ export async function buildWork({ featured, list, stage, player }) {
     const rnd = s => (Math.random() * 2 - 1) * s;
     let left = r.left + r.width * .45 + rnd(260);
     let top = r.bottom + 6 + rnd(170);
-    left = Math.max(16, Math.min(left, innerWidth - w - 16));
+    const minLeft = list.closest("main").getBoundingClientRect().left + 40;
+    left = Math.max(minLeft, Math.min(left, innerWidth - w - 16));
     top = Math.max(16, Math.min(top, innerHeight - h - 16));
     box.style.left = left + "px"; box.style.top = top + "px";
   }
   async function open(p, node) {
+    if (isOpen) ghost();
     isOpen = false; show(p); isOpen = true;
     $(".b-ttl").textContent = p.title;
     $(".b-artist").textContent = p.artist || "";
@@ -172,11 +190,25 @@ export async function buildWork({ featured, list, stage, player }) {
     const c = await tintFor(p);
     if (!(isOpen && current === p)) return;
     if (c) { lastTint = paint(c, p.invert); box.style.background = lastTint.bg; }
+    document.querySelectorAll(".box.ghost").forEach(g => g.style.backgroundColor = box.style.background);
     picked?.classList.remove("picked"); picked = node; node.classList.add("picked");
     box.offsetWidth; box.classList.add("in");     // fades in together with the page colour
   }
+  // the old box and its line linger and fade out slowly
+  function ghost() {
+    if (box.hidden || !box.classList.contains("in")) return;
+    for (const n of [box, wire]) {
+      const g = n.cloneNode(true);
+      g.classList.add("ghost"); g.removeAttribute("aria-live");
+      document.body.append(g);
+      requestAnimationFrame(() => requestAnimationFrame(() => g.classList.remove("in", "on")));
+      setTimeout(() => g.remove(), 5000);
+    }
+  }
   function close() {
     if (!isOpen) return;
+    ghost();
+    document.querySelectorAll(".box.ghost").forEach(g => g.style.backgroundColor = "#fdfdfb");
     isOpen = false; box.hidden = true; box.classList.remove("in"); picked?.classList.remove("picked"); picked = null; box.style.background = ""; paint(null); rest();
   }
   addEventListener("keydown", e => { if (e.key === "Escape") close(); });
