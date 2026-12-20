@@ -6,7 +6,8 @@
     "role": "sound design",
     "link": "https://nykryds.dk",
     "cover": "covers/nykryds.svg",
-    "group": "sound design"
+    "group": "sound design",
+    "line": "Sounds for a daily Danish news crossword."
   },
   {
     "title": "Everything once",
@@ -20,7 +21,8 @@
       79,
       79,
       79
-    ]
+    ],
+    "line": "Tigeroak's second studio album."
   },
   {
     "title": "Wanderless",
@@ -29,7 +31,8 @@
     "role": "mastering",
     "link": "https://open.spotify.com/album/0J2R1Yp0UC31RFRZ1vRrzQ",
     "cover": "https://i.scdn.co/image/ab67616d0000b27346937d81b41b4867a9f0dacd",
-    "group": "mastering"
+    "group": "mastering",
+    "line": "Jazz and funk EP from vibraphonist Jeppe Hauberg."
   },
   {
     "title": "Watercolor world",
@@ -38,7 +41,8 @@
     "role": "production, mixing, mastering, guitar",
     "link": "https://open.spotify.com/album/25vxBZw9GqsVDBSsREmk9h",
     "cover": "https://i.scdn.co/image/ab67616d0000b273b133459684e95d177d6aa0a0",
-    "group": "production"
+    "group": "production",
+    "line": "Single by Selma."
   },
   {
     "title": "Stay close",
@@ -52,7 +56,8 @@
       128,
       122,
       120
-    ]
+    ],
+    "line": "Tigeroak EP, recorded in Aarhus."
   },
   {
     "title": "The words around me",
@@ -61,7 +66,8 @@
     "role": "my own project",
     "link": "https://open.spotify.com/album/2i37EaRIXeFHMbwQmEJUIu",
     "cover": "https://i.scdn.co/image/ab67616d0000b2732f2b3b74a4a6ab664aaaa1a3",
-    "group": "solo"
+    "group": "solo",
+    "line": "Debut album from my solo project lyd-lau."
   },
   {
     "title": "Living and living",
@@ -75,6 +81,7 @@
       85,
       85,
       73
-    ]
+    ],
+    "line": "Tigeroak's debut album, on April Records."
   }
 ]

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laurits Steen Møberg · n3 settle</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../base.css?v=2">
+<link rel="stylesheet" href="../n/page.css?v=1">
+<style>
+
+  :root { --bg: #ffffff; --ink: #000; --muted: #6b6b6b; }
+  body { background: #fff; }
+  .name { font-weight: 700; }
+  .feat .t, .row .t { font-weight: 400; }
+  #about { height: 280vh; }
+  .sticky { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(260px, 30%) 1fr; align-items: center; }
+  .words { padding: 0 40px; }
+  .about-text { font-size: 15px; margin: 0 0 18px; max-width: 32ch; }
+  .about-note { color: var(--muted); }
+  #shake { width: min(56vh, 100%); height: 74vh; display: block; }
+  .big { font-size: clamp(40px, 7vw, 96px); font-weight: 700; letter-spacing: -.03em; line-height: .9; margin: 0 0 24px; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <div><span class="logo"></span>&nbsp; <span class="name">Laurits Steen Møberg</span></div>
+    <nav><a href="#work">work</a><a href="#about">about</a></nav>
+    <div class="intro">production, mixing and mastering.<br>
+      <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br>
+      <a href="tel:+4529867765">+45 29 86 77 65</a><br>
+      <a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a></div>
+    <div class="stage" id="stage"></div>
+    <div class="more" id="more" aria-live="polite"><div><div class="in">
+      <p class="ttl"></p><p class="muted artist"></p><p class="role"></p><p class="muted date"></p>
+      <a class="go" target="_blank" rel="noopener"></a>
+    </div></div></div>
+    <button class="player" data-player><canvas></canvas><span class="lbl"></span><span class="now" id="now"></span></button>
+  </aside>
+  <main id="work">
+    <p class="label">tigeroak</p>
+    <div id="featured"></div>
+    <p class="label">other work</p>
+    <div id="list"></div>
+  </main>
+</div>
+<section id="about"><div class="sticky">
+  <div class="words"><p class="big" id="big">about</p><p class="about-text">[your text about yourself goes here. a few lines, or a paragraph. you said you'd write it, so this is just room for it.]</p>
+      <p class="about-note">available for mixing, mastering and production · <a href="mailto:laurits.moberg@gmail.com">write me</a></p></div>
+  <canvas id="shake"></canvas>
+</div></section>
+<p class="preview-note"><a href="../n1/">n1 waveform</a> · <a href="../n2/">n2 next room</a> · n3 settle · <a href="../../">live site</a></p>
+<script type="module">
+  import { createPlayer, buildWork, progressOf, ease, loadPhoto, coverRect } from "../n/kit.js?v=1";
+  const pl = document.querySelector(".player");
+  const player = await createPlayer(pl.querySelector("canvas"), pl, document.getElementById("now"));
+  buildWork({ featured: document.getElementById("featured"), list: document.getElementById("list"),
+              stage: document.getElementById("stage"), more: document.getElementById("more"), player });
+  const PHOTO = "../n/photo-placeholder.svg";   // swap for the real photo
+
+  // the photo is made of thin horizontal lines that shiver with the music.
+  // the further you scroll, the stiller it gets, until it's a plain photograph.
+  const cv = document.getElementById("shake"), g = cv.getContext("2d");
+  const about = document.getElementById("about");
+  const img = await loadPhoto(PHOTO);
+  const LINES = 120;
+  let seed = 0;
+  function frame() {
+    const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const t = ease(progressOf(about));
+    let amp = .15;
+    const live = player.analyser && player.playing();
+    if (live) { player.analyser.getByteTimeDomainData(player.data); amp = Math.min(1, player.level * 6); }
+    const r = img ? coverRect(img, W, H) : null;
+    const lh = H / LINES; seed += 1;
+    for (let i = 0; i < LINES; i++) {
+      const v = live ? (player.data[(i * 4) % player.data.length] - 128) / 128 : Math.sin(i * .7 + seed * .05) * .3;
+      const dx = v * amp * 70 * (1 - t);
+      if (r) { g.save(); g.beginPath(); g.rect(0, i * lh, W, lh + .5); g.clip(); g.filter = "grayscale(1) contrast(1.1)"; g.drawImage(img, r.x + dx, r.y, r.w, r.h); g.restore(); }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+
+</script>
+</body>
+</html>

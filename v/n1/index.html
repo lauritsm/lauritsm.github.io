@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laurits Steen Møberg · n1 waveform</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../base.css?v=2">
+<link rel="stylesheet" href="../n/page.css?v=1">
+<style>
+
+  #about { height: 320vh; }
+  .sticky { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: 1fr minmax(260px, 30%); align-items: center; padding: 0 56px; gap: 56px; }
+  #wave { width: 100%; height: 78vh; display: block; }
+  .words { opacity: 0; transform: translateY(14px); transition: opacity .8s ease, transform .8s ease; max-width: 34ch; }
+  .words.on { opacity: 1; transform: none; }
+  .about-text { font-size: 15px; margin: 0 0 18px; }
+  .about-note { color: var(--muted); }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <div><span class="logo"></span>&nbsp; <span class="name">Laurits Steen Møberg</span></div>
+    <nav><a href="#work">work</a><a href="#about">about</a></nav>
+    <div class="intro">production, mixing and mastering.<br>
+      <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br>
+      <a href="tel:+4529867765">+45 29 86 77 65</a><br>
+      <a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a></div>
+    <div class="stage" id="stage"></div>
+    <div class="more" id="more" aria-live="polite"><div><div class="in">
+      <p class="ttl"></p><p class="muted artist"></p><p class="role"></p><p class="muted date"></p>
+      <a class="go" target="_blank" rel="noopener"></a>
+    </div></div></div>
+    <button class="player" data-player><canvas></canvas><span class="lbl"></span><span class="now" id="now"></span></button>
+  </aside>
+  <main id="work">
+    <p class="label">tigeroak</p>
+    <div id="featured"></div>
+    <p class="label">other work</p>
+    <div id="list"></div>
+  </main>
+</div>
+<section id="about"><div class="sticky">
+  <canvas id="wave"></canvas>
+  <div class="words" id="words"><p class="about-text">[your text about yourself goes here. a few lines, or a paragraph. you said you'd write it, so this is just room for it.]</p>
+      <p class="about-note">available for mixing, mastering and production · <a href="mailto:laurits.moberg@gmail.com">write me</a></p></div>
+</div></section>
+<p class="preview-note">n1 waveform · <a href="../n2/">n2 next room</a> · <a href="../n3/">n3 settle</a> · <a href="../../">live site</a></p>
+<script type="module">
+  import { createPlayer, buildWork, progressOf, ease, loadPhoto, coverRect } from "../n/kit.js?v=1";
+  const pl = document.querySelector(".player");
+  const player = await createPlayer(pl.querySelector("canvas"), pl, document.getElementById("now"));
+  buildWork({ featured: document.getElementById("featured"), list: document.getElementById("list"),
+              stage: document.getElementById("stage"), more: document.getElementById("more"), player });
+  const PHOTO = "../n/photo-placeholder.svg";   // swap for the real photo
+
+  // the photo is cut into thin vertical bars, like a waveform. as you scroll,
+  // the bars grow from a flat line into the whole picture, and while they grow
+  // they move with the music.
+  const cv = document.getElementById("wave"), g = cv.getContext("2d");
+  const about = document.getElementById("about"), words = document.getElementById("words");
+  const img = await loadPhoto(PHOTO);
+  const BARS = 96;
+  function frame() {
+    const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const t = ease(progressOf(about));
+    words.classList.toggle("on", t > .75);
+    const live = player.analyser && player.playing();
+    if (live) player.analyser.getByteFrequencyData(player.freq);
+    const r = img ? coverRect(img, W, H) : null;
+    const bw = W / BARS;
+    for (let i = 0; i < BARS; i++) {
+      const f = live ? player.freq[Math.floor(4 + (i / BARS) * 120)] / 255 : 0;
+      const wobble = (1 - t) * f * .5;
+      const h = Math.min(1, t + wobble + .004) * H;
+      const y = (H - h) / 2, x = i * bw;
+      if (r) {
+        g.save(); g.beginPath(); g.rect(x + .5, y, bw - 1, h); g.clip();
+        g.filter = "grayscale(1)"; g.drawImage(img, r.x, r.y, r.w, r.h); g.restore();
+      }
+      if (t < .98) { g.fillStyle = getComputedStyle(document.body).getPropertyValue("--accent"); g.globalAlpha = (1 - t) * .9; g.fillRect(x + .5, y, bw - 1, Math.max(1, h * .02)); g.fillRect(x + .5, y + h - Math.max(1, h * .02), bw - 1, Math.max(1, h * .02)); g.globalAlpha = 1; }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+
+</script>
+</body>
+</html>
