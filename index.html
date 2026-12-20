@@ -12,6 +12,7 @@
 <style>
   .wrap { display: block; padding-left: max(260px, 30%); }
   aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; }
+  .label .hint { float: right; font-weight: 400; letter-spacing: .02em; text-transform: none; font-size: 12px; color: var(--muted); }
   #about { padding: 40px 0 120px; max-width: 40ch; }
   #about img { width: 108px; height: 136px; object-fit: cover; filter: grayscale(1); display: block; margin-bottom: 22px; }
   .about-text { font-size: 15px; margin: 0 0 16px; }
@@ -32,7 +33,7 @@
     <button class="player" data-player><canvas></canvas><span class="lbl"></span><span class="now" id="now"></span></button>
   </aside>
   <main id="work">
-    <p class="label">tigeroak</p>
+    <p class="label">tigeroak <span class="hint">press to listen</span></p>
     <div id="featured"></div>
     <div id="list"></div>
     <section id="about">
