@@ -30,7 +30,11 @@
     "press": {
       "quote": "a warm, enveloping atmosphere that is well worth immersing yourself in",
       "source": "Mads Kornum, All That"
-    }
+    },
+    "back": "covers/everything-once-back.jpg",
+    "vinyl": "#5b84c4",
+    "label": "Playground Music",
+    "tracks": 12
   },
   {
     "title": "Wanderless",

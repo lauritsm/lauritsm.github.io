@@ -275,7 +275,7 @@ export async function buildWork({ featured, list, stage, player }) {
   // the old box and its line linger and fade out slowly
   function ghost() {
     if (box.hidden || !box.classList.contains("in")) return;
-    for (const n of [box, wire]) {
+    for (const n of [box]) {        // the dot goes at once; only the box lingers
       const g = n.cloneNode(true);
       g.classList.add("ghost"); g.removeAttribute("aria-live");
       document.body.append(g);
@@ -312,7 +312,17 @@ export async function buildWork({ featured, list, stage, player }) {
   band.forEach((p, i) => {
     if (i > 0) { featured.append(row(p)); return; }
     const b = el("button", "feat big");
-    const img = el("img"); img.src = p.cover; img.alt = `cover of ${p.title}`;
+    let img;
+    if (p.back) {
+      // record mockup: back sleeve behind, the front sleeve with the vinyl sliding out
+      img = el("span", "mock");
+      const bk = el("img", "bk"); bk.src = (/^https?:/.test(p.back) ? "" : ROOT) + p.back; bk.alt = `back cover of ${p.title}`;
+      const vin = el("span", "vinyl"); vin.style.setProperty("--vinyl", p.vinyl || "#5b84c4");
+      const lab = el("span", "vlabel"); lab.style.backgroundImage = `url("${p.cover}")`; vin.append(lab);
+      const fr = el("img", "fr"); fr.src = p.cover; fr.alt = `cover of ${p.title}`;
+      img.append(bk, vin, fr);
+      b.classList.add("has-mock");
+    } else { img = el("img"); img.src = p.cover; img.alt = `cover of ${p.title}`; }
     const txt = el("span", "txt");
     txt.append(el("span", "t", p.title), el("span", "y", p.date.slice(0, 4)), el("span", "l", p.line || ""));
     if (p.press) {

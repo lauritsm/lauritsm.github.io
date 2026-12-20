@@ -8,26 +8,15 @@
 <meta name="description" content="Laurits Steen Møberg: production, mixing and mastering.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="base.css?v=2">
-<link rel="stylesheet" href="v/n/page.css?v=11">
+<link rel="stylesheet" href="v/n/page.css?v=12">
 <style>
-
   .wrap { display: block; padding-left: max(260px, 30%); }
   aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; }
-  #about { height: 300vh; position: relative; z-index: 15; }
-  #tint { position: fixed; inset: 0; z-index: 12; pointer-events: none; opacity: 0; }
-  #dot { position: fixed; left: 0; top: 0; border-radius: 50%; background: #d7141a; z-index: 13; pointer-events: none; display: none; will-change: transform; }
-  .sticky { position: sticky; top: 0; height: 100vh; z-index: 14; }
-  .words { position: absolute; max-width: 32ch; }
-  .words img { width: 108px; height: 136px; object-fit: cover; filter: grayscale(1); display: block; margin-bottom: 22px; }
+  #about { padding: 40px 0 120px; max-width: 40ch; }
+  #about img { width: 108px; height: 136px; object-fit: cover; filter: grayscale(1); display: block; margin-bottom: 22px; }
   .about-text { font-size: 15px; margin: 0 0 16px; }
-  .about-note { opacity: .75; }
-  .about-note a, .back { border-bottom: 1px solid currentColor; }
-  .back { display: inline-block; margin-top: 26px; font-size: 12px; cursor: pointer; }
-
-  .words { left: 50%; top: 50%; transform: translate(-50%, -46%); text-align: center; color: #fdfdfb; opacity: 0; transition: opacity 1s ease; }
-  .words img { margin: 0 auto 22px; }
-  .words.on { opacity: 1; }
-
+  .about-note { color: var(--muted); }
+  .about-note a { border-bottom: 1px solid currentColor; }
 </style>
 </head>
 <body>
@@ -46,71 +35,20 @@
     <p class="label">tigeroak</p>
     <div id="featured"></div>
     <div id="list"></div>
+    <section id="about">
+      <p class="label">about</p>
+      <img src="photo.jpg" alt="Laurits Steen Møberg">
+      <p class="about-text">[your text about yourself goes here. a few lines, or a paragraph. you said you'd write it, so this is just room for it.]</p>
+      <p class="about-note">available for mixing, mastering and production · <a href="mailto:laurits.moberg@gmail.com">write me</a></p>
+    </section>
   </main>
 </div>
-<div id="tint"></div><div id="dot"></div>
-<section id="about"><div class="sticky">
-  <div class="words" id="words">
-    <img src="photo.jpg" alt="Laurits Steen Møberg">
-    <p class="about-text">[your text about yourself goes here. a few lines, or a paragraph. you said you'd write it, so this is just room for it.]</p>
-      <p class="about-note">available for mixing, mastering and production · <a href="mailto:laurits.moberg@gmail.com">write me</a></p>
-    <a class="back" id="back">↑ back to the work</a>
-  </div>
-</div></section>
 <script type="module">
-  import { createPlayer, buildWork, progressOf, ease, lastTint, inkFor } from "./v/n/kit.js?v=16";
+  import { createPlayer, buildWork } from "./v/n/kit.js?v=17";
   const pl = document.querySelector(".player");
   const player = await createPlayer(pl.querySelector("canvas"), pl, document.getElementById("now"));
   buildWork({ featured: document.getElementById("featured"), list: document.getElementById("list"),
               stage: document.getElementById("stage"), player });
-
-  // the little red dot by your name lets go as you reach the end of the work,
-  // drifts out and grows into a solid red circle that breathes with the music.
-  // the page behind takes the colour of the last project you clicked.
-  const about = document.getElementById("about"), words = document.getElementById("words");
-  const dot = document.getElementById("dot"), tint = document.getElementById("tint");
-  const logo = document.querySelector("aside .logo");
-  document.getElementById("back").addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
-  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
-  const mix = (a, b, k) => a + (b - a) * k;
-  let breath = 0;
-  function state() {
-    const r = about.getBoundingClientRect();
-    const t = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
-    const pre = Math.max(0, Math.min(1, (innerHeight - r.top) / innerHeight));
-    const live = player.analyser && player.playing();
-    let bass = 0;
-    if (live) { player.analyser.getByteFrequencyData(player.freq); bass = (player.freq[2] + player.freq[3] + player.freq[4] + player.freq[5]) / (4 * 255); }
-    breath += (bass - breath) * .12;
-    const lr = logo.getBoundingClientRect();
-    return { t, pre, breath, home: { x: lr.left + lr.width / 2, y: lr.top + lr.height / 2, r: lr.width / 2 } };
-  }
-  function place(x, y, rad) {
-    dot.style.display = rad > 0 ? "block" : "none";
-    dot.style.width = dot.style.height = rad * 2 + "px";
-    dot.style.transform = `translate(${x - rad}px, ${y - rad}px)`;
-  }
-  function colour(k) {
-    const bg = lastTint?.bg || "#fdfdfb";
-    tint.style.background = bg; tint.style.opacity = k;
-    const ink = lastTint?.ink || "#111";
-    return ink;
-  }
-
-  (function frame() {
-    const { t, pre, breath, home } = state();
-    logo.style.opacity = pre > .02 ? 0 : 1;
-    const travel = ease(seg(pre, 0, 1) * .5 + seg(t, 0, .35) * .5);
-    const grow = ease(seg(t, .3, .7));
-    const W = innerWidth, H = innerHeight;
-    const big = Math.min(W, H) * .46;
-    const rad = mix(mix(home.r, Math.min(W, H) * .12, travel), big, grow) * (1 + breath * .06 * travel);
-    place(mix(home.x, W / 2, travel), mix(home.y, H / 2, travel), pre > 0 ? rad : 0);
-    colour(ease(seg(t, .15, .55)));
-    words.classList.toggle("on", t > .72);
-    requestAnimationFrame(frame);
-  })();
-
 </script>
 </body>
 </html>
