@@ -12,7 +12,7 @@
 
   #about { height: 320vh; }
   .sticky { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: 1fr minmax(260px, 30%); align-items: center; padding: 0 56px; gap: 56px; }
-  #wave { width: 100%; height: 78vh; display: block; }
+  #wave { width: min(100%, 60vh); height: 78vh; display: block; justify-self: center; }
   .words { opacity: 0; transform: translateY(14px); transition: opacity .8s ease, transform .8s ease; max-width: 34ch; }
   .words.on { opacity: 1; transform: none; }
   .about-text { font-size: 15px; margin: 0 0 18px; }
@@ -63,7 +63,7 @@
   const cv = document.getElementById("wave"), g = cv.getContext("2d");
   const about = document.getElementById("about"), words = document.getElementById("words");
   const img = await loadPhoto(PHOTO);
-  const BARS = 96;
+  const BARS = 64;
   function frame() {
     const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
     if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
@@ -76,7 +76,8 @@
     const r = img ? coverRect(img, W, H) : null;
     const bw = W / BARS;
     for (let i = 0; i < BARS; i++) {
-      const f = live ? player.freq[Math.floor(4 + (i / BARS) * 120)] / 255 : 0;
+      const d = Math.abs(i - (BARS - 1) / 2) / (BARS / 2);   // 0 in the middle, 1 at the edges
+      const f = live ? player.freq[Math.floor(2 + d * 48)] / 255 : 0;
       const wobble = (1 - t) * f * .5;
       const h = Math.min(1, t + wobble + .004) * H;
       const y = (H - h) / 2, x = i * bw;
