@@ -261,8 +261,14 @@ export async function buildWork({ featured, list, stage, player }) {
     if (player) { await player.switchTo(p); player.play(); }
     const c = await tintFor(p);
     if (!(isOpen && current === p)) return;
-    if (c) { lastTint = paint(c, p.invert); box.style.background = lastTint.bg; }
-    document.querySelectorAll(".box.ghost").forEach(g => g.style.backgroundColor = box.style.background);
+    if (c) {
+      lastTint = paint(c, p.invert);
+      // the box is the page reversed: text colour as background, page colour as text
+      box.style.background = lastTint.ink;
+      box.style.setProperty("--ink", lastTint.bg); box.style.setProperty("--accent", lastTint.bg);
+      box.style.setProperty("--muted", lastTint.bg.replace(/\)$/, " / .75)").replace("rgb(", "rgba("));
+      box.style.borderColor = lastTint.ink;
+    }
     picked?.classList.remove("picked"); picked = node; node.classList.add("picked"); shape = null;
     box.offsetWidth; box.classList.add("in");     // fades in together with the page colour
   }
@@ -280,8 +286,7 @@ export async function buildWork({ featured, list, stage, player }) {
   function close() {
     if (!isOpen) return;
     ghost();
-    document.querySelectorAll(".box.ghost").forEach(g => g.style.backgroundColor = "#fdfdfb");
-    isOpen = false; box.hidden = true; box.classList.remove("in"); picked?.classList.remove("picked"); picked = null; box.style.background = ""; paint(null); rest();
+    isOpen = false; box.hidden = true; box.classList.remove("in"); picked?.classList.remove("picked"); picked = null; for (const v of ["background", "border-color", "--ink", "--accent", "--muted"]) box.style.removeProperty(v); paint(null); rest();
   }
   addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   addEventListener("click", e => { if (isOpen && !e.target.closest(".box, .row, .feat, [data-player]")) close(); });
