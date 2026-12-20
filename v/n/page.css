@@ -85,10 +85,10 @@ main { padding: 36px 56px 100px 0; }
 .ghost { pointer-events: none !important; z-index: 28; transition: opacity 3.5s ease !important; }
 
 /* featured album: front and back sleeve side by side */
-.feat.big.has-mock { grid-template-columns: 336px 1fr; }
-.mock { position: relative; display: block; width: 336px; height: 160px; }
-.mock img { position: absolute; top: 0; width: 160px; height: 160px; object-fit: cover; box-shadow: 0 1px 2px rgba(0,0,0,.16), 0 5px 14px rgba(0,0,0,.12); }
+.feat.big.has-mock { grid-template-columns: 416px 1fr; }
+.mock { position: relative; display: block; width: 416px; height: 200px; }
+.mock img { position: absolute; top: 0; width: 200px; height: 200px; object-fit: cover; }
 .mock .fr { left: 0; background: #ddd; }
-.mock .bk { left: 176px; }
+.mock .bk { left: 216px; }
 .mock .vinyl { display: none; }
-@media (max-width: 760px) { .feat.big.has-mock { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .feat.big.has-mock { grid-template-columns: 1fr; } }

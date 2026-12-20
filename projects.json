@@ -34,7 +34,9 @@
     "back": "covers/everything-once-back.jpg",
     "vinyl": "#223f78",
     "label": "Playground Music",
-    "tracks": 12
+    "tracks": 12,
+    "bg": "hsl(234 48% 92%)",
+    "ink": "hsl(224 40% 40%)"
   },
   {
     "title": "Wanderless",
