@@ -114,7 +114,7 @@
       // and settles to a normal full-screen crop as the window opens
       const base = coverRect(img, W, H);
       // in the small window the whole head fits inside the circle
-      const sw = Math.max(rad * 2 * 1.9, 1), sh = sw * img.height / img.width;
+      const sw = Math.max(rad * 2 * 2.4, 1), sh = sw * img.height / img.width;
       const w = mix(sw, base.w, open), h = mix(sh, base.h, open);
       const fx = mix(cx - FACE.x * sw, base.x, open), fy = mix(cy - FACE.y * sh, base.y, open);
       g.save(); g.beginPath(); g.arc(cx, cy, Math.max(0, rad), 0, Math.PI * 2); g.clip();
