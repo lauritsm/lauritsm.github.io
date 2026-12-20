@@ -10,6 +10,10 @@
 <link rel="stylesheet" href="../n/page.css?v=1">
 <style>
 
+  /* the left column stays put for the whole page, so the dot never scrolls away */
+  .wrap { display: block; padding-left: max(260px, 30%); }
+  aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; }
+  #about { position: relative; z-index: 5; }
   #about { height: 420vh; }
   .sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
   #lens { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 20; }
