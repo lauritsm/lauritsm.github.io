@@ -53,43 +53,71 @@ export async function createPlayer(canvas, button, label) {
   };
   for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, kick, true);
 
-  // waveform: still when off, scaled up so quiet parts still move
-  const g = canvas.getContext("2d"), dpr = devicePixelRatio || 1;
-  const W = canvas.clientWidth, H = canvas.clientHeight;
-  canvas.width = W * dpr; canvas.height = H * dpr; g.scale(dpr, dpr);
-  (function draw() {
-    g.clearRect(0, 0, W, H);
-    g.strokeStyle = getComputedStyle(button).getPropertyValue("--accent").trim() || "#d7141a";
-    g.lineWidth = 1; g.beginPath();
-    if (P.analyser && !audio.paused) {
-      P.analyser.getByteTimeDomainData(P.data);
-      P.analyser.getByteFrequencyData(P.freq);
-      let peak = 0;
-      for (const v of P.data) peak = Math.max(peak, Math.abs(v - 128) / 128);
-      P.level += (peak - P.level) * 0.08;
-      const gain = Math.min(14, 0.9 / Math.max(P.level, 0.01));
-      P.data.forEach((v, i) => {
-        const x = (i / (P.data.length - 1)) * W;
-        const y = H / 2 + Math.max(-1, Math.min(1, ((v - 128) / 128) * gain)) * (H / 2) * 0.95;
-        i ? g.lineTo(x, y) : g.moveTo(x, y);
-      });
-    } else { g.moveTo(0, H / 2); g.lineTo(W, H / 2); P.level *= 0.9; }
-    g.stroke();
-    requestAnimationFrame(draw);
-  })();
+  // waveform: still when off, scaled up so quiet parts still move.
+  // P.wave(canvas, colourFrom, when) draws another one, e.g. in the info box.
+  P.wave = (canvas, colourFrom, when = () => true) => {
+    const g = canvas.getContext("2d"), dpr = devicePixelRatio || 1;
+    let W = 0, H = 0, level = 0;
+    (function draw() {
+      if (canvas.clientWidth !== W || canvas.clientHeight !== H) {
+        W = canvas.clientWidth; H = canvas.clientHeight;
+        canvas.width = W * dpr; canvas.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      g.clearRect(0, 0, W, H);
+      g.strokeStyle = getComputedStyle(colourFrom).getPropertyValue("--accent").trim() || "#d7141a";
+      g.lineWidth = 1; g.beginPath();
+      if (P.analyser && !audio.paused && when()) {
+        P.analyser.getByteTimeDomainData(P.data);
+        let peak = 0;
+        for (const v of P.data) peak = Math.max(peak, Math.abs(v - 128) / 128);
+        level += (peak - level) * 0.08;
+        const gain = Math.min(14, 0.9 / Math.max(level, 0.01));
+        P.data.forEach((v, i) => {
+          const x = (i / (P.data.length - 1)) * W;
+          const y = H / 2 + Math.max(-1, Math.min(1, ((v - 128) / 128) * gain)) * (H / 2) * 0.95;
+          i ? g.lineTo(x, y) : g.moveTo(x, y);
+        });
+      } else { g.moveTo(0, H / 2); g.lineTo(W, H / 2); level *= 0.9; }
+      g.stroke();
+      requestAnimationFrame(draw);
+    })();
+  };
+  P.wave(canvas, button);
+  P.play = play;
+  P.pause = () => { audio.pause(); button.dataset.state = "off"; };
   return P;
 }
 
 /* ---------- the work: Tigeroak featured at the top, the rest grouped below ---------- */
 export let lastTint = null;   // {bg, ink} of the last project clicked
 export { inkFor } from "../../app.js?v=8";
-export async function buildWork({ featured, list, stage, more, player }) {
+export async function buildWork({ featured, list, stage, player }) {
   const all = await loadProjects();
   preload(all);
   const imgs = new Map(), rows = new Map();
   for (const p of all) { const i = el("img"); i.src = p.cover; i.alt = ""; stage.append(i); imgs.set(p, i); }
 
+  // the info box: opens right by the project you clicked, over the list
+  const box = el("div", "box"); box.hidden = true; box.setAttribute("aria-live", "polite");
+  box.innerHTML = `<p class="b-ttl"></p><p class="b-artist"></p><p class="b-role"></p><p class="b-facts"></p>
+    <div class="b-play"><button class="b-btn" type="button"></button><canvas></canvas></div>
+    <a class="b-go" target="_blank" rel="noopener"></a>`;
+  document.body.append(box);
+  const $ = s => box.querySelector(s);
+  const btn = $(".b-btn");
   let current = null, idle, isOpen = false;
+  const mine = () => player && current && current.track && player.audio.src.endsWith(current.track);
+  player && player.wave($("canvas"), box, mine);
+  btn.addEventListener("click", () => {
+    if (!player) return;
+    if (!mine()) player.switchTo(current);
+    if (player.audio.paused || !mine()) player.play(); else player.pause();
+  });
+  (function sync() {
+    if (isOpen && current) btn.textContent = (player && mine() && !player.audio.paused) ? "pause" : "play";
+    requestAnimationFrame(sync);
+  })();
+
   function show(p) {
     clearTimeout(idle);
     if (current === p) return;
@@ -105,67 +133,76 @@ export async function buildWork({ featured, list, stage, more, player }) {
       current = null;
     }, 2500);
   }
-  async function open(p) {
+  function place(node) {
+    const r = node.getBoundingClientRect();
+    const w = Math.min(340, innerWidth - 32);
+    let left = r.left + (node.classList.contains("row") ? Math.min(r.width * .45, r.width - w) : r.width * .5);
+    left = Math.max(16, Math.min(left, innerWidth - w - 16));
+    box.style.width = w + "px";
+    box.style.left = left + scrollX + "px";
+    box.style.top = r.bottom + scrollY + 6 + "px";
+  }
+  async function open(p, node) {
     isOpen = false; show(p); isOpen = true;
-    more.querySelector(".ttl").textContent = p.title;
-    more.querySelector(".artist").textContent = p.artist || "";
-    more.querySelector(".role").textContent = p.role;
-    more.querySelector(".date").textContent = prettyDate(p.date);
-    const go = more.querySelector(".go");
-    go.href = p.link || "#"; go.hidden = !p.link; go.textContent = isMusicLink(p.link) ? "listen" : "visit";
-    more.classList.add("open");
+    $(".b-ttl").textContent = p.title;
+    $(".b-artist").textContent = p.artist || "";
+    $(".b-role").textContent = p.role;
+    $(".b-facts").textContent = [prettyDate(p.date), p.label, p.tracks ? `${p.tracks} tracks` : null].filter(Boolean).join(" · ");
+    $(".b-play").hidden = !p.track;
+    const go = $(".b-go");
+    go.href = p.link || "#"; go.hidden = !p.link; go.textContent = isMusicLink(p.link) ? "listen to all of it ↗" : "visit ↗";
+    box.hidden = false; place(node);
     player && player.switchTo(p);
     const c = await tintFor(p);
-    if (isOpen && current === p && c) lastTint = paint(c, p.invert);
+    if (isOpen && current === p && c) { lastTint = paint(c, p.invert); box.style.background = lastTint.bg; }
   }
   function close() {
     if (!isOpen) return;
-    isOpen = false; more.classList.remove("open"); paint(null); rest();
+    isOpen = false; box.hidden = true; box.style.background = ""; paint(null); rest();
   }
   addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-  addEventListener("click", e => { if (isOpen && !e.target.closest(".go, .row, .feat, [data-player]")) close(); });
+  addEventListener("click", e => { if (isOpen && !e.target.closest(".box, .row, .feat, [data-player]")) close(); });
+  addEventListener("resize", () => { if (isOpen) close(); });
   const hook = (node, p) => {
     if (!rows.has(p)) rows.set(p, []);
     rows.get(p).push(node);
     node.addEventListener("mouseenter", () => { if (!isOpen) show(p); });
     node.addEventListener("mouseleave", () => { if (!isOpen) rest(); });
-    node.addEventListener("click", () => { if (isOpen && current === p) close(); else open(p); });
+    node.addEventListener("click", () => { if (isOpen && current === p) close(); else open(p, node); });
+  };
+  const row = p => {
+    const b = el("button", "row");
+    const top = el("span", "top");
+    top.append(el("span", "t", p.title), el("span", "a", p.artist || ""), el("span", "y", p.date.slice(0, 4)));
+    b.append(top, el("span", "l", p.line || ""));
+    hook(b, p); return b;
   };
 
-  const role = p => el("span", "role", p.role);
-  // Tigeroak: the newest album large with a press line, the others smaller underneath
+  // Tigeroak: the newest album with its cover and a press line, the rest as plain rows
   const band = all.filter(p => p.group === "band");
   band.forEach((p, i) => {
-    const b = el("button", i === 0 ? "feat big" : "feat");
-    const img = el("img"); img.src = p.cover; img.alt = `cover of ${p.title}`; img.loading = i ? "lazy" : "eager";
+    if (i > 0) { featured.append(row(p)); return; }
+    const b = el("button", "feat big");
+    const img = el("img"); img.src = p.cover; img.alt = `cover of ${p.title}`;
     const txt = el("span", "txt");
     txt.append(el("span", "t", p.title), el("span", "y", p.date.slice(0, 4)), el("span", "l", p.line || ""));
-    if (i === 0 && p.press) {
+    if (p.press) {
       const q = el("span", "press");
       q.append(el("span", "q", `“${p.press.quote}”`), el("span", "src", p.press.source));
       txt.append(q);
     }
     b.append(img, txt);
-    hook(b, p);
-    (i === 0 ? featured : (featured.querySelector(".small") || featured.appendChild(el("div", "small")))).append(b);
+    hook(b, p); featured.append(b);
   });
   // the rest, grouped by what you did
   for (const [name, ps] of groupProjects(all.filter(p => p.group !== "band"))) {
     const g = el("section", "group");
     g.append(el("h2", null, name));
-    for (const p of ps) {
-      const b = el("button", "row");
-      const top = el("span", "top");
-      top.append(el("span", "t", p.title), el("span", "a", p.artist || ""), el("span", "y", p.date.slice(0, 4)));
-      b.append(top, el("span", "l", p.line || ""));
-      hook(b, p); g.append(b);
-    }
+    for (const p of ps) g.append(row(p));
     list.append(g);
   }
   return { close };
 }
-
-/* ---------- scroll progress through a tall section, 0 → 1 ---------- */
 export function progressOf(section) {
   const r = section.getBoundingClientRect();
   const span = r.height - innerHeight;
