@@ -286,7 +286,7 @@ export async function buildWork({ featured, list, stage, player }) {
   function close() {
     if (!isOpen) return;
     ghost();
-    isOpen = false; box.hidden = true; box.classList.remove("in"); picked?.classList.remove("picked"); picked = null; for (const v of ["background", "border-color", "--ink", "--accent", "--muted"]) box.style.removeProperty(v); paint(null); rest();
+    isOpen = false; box.hidden = true; box.classList.remove("in"); picked?.classList.remove("picked"); picked = null; for (const v of ["background", "border-color", "--ink", "--accent", "--muted"]) box.style.removeProperty(v); paint(null); rest(); player && player.pause();   // leaving the project stops its song
   }
   addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   addEventListener("click", e => { if (isOpen && !e.target.closest(".box, .row, .feat, [data-player]")) close(); });
