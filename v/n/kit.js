@@ -34,7 +34,7 @@ export async function createPlayer(canvas, button, label) {
   P.playing = () => !audio.paused;
   P.switchTo = async (p) => {
     const src = p && p.track ? ROOT + p.track : fallback;
-    if (label) label.textContent = p && p.track ? p.title : "";
+    if (label) label.textContent = p && p.track ? (p.trackName ? `${p.trackName} · ${p.title}` : p.title) : "";
     if (!src) return;
     if (!audio.src.endsWith(src.replace(ROOT, ""))) {
       const wasOn = !audio.paused;

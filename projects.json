@@ -7,7 +7,8 @@
     "link": "https://nykryds.dk",
     "cover": "covers/nykryds.svg",
     "group": "sound design",
-    "line": "Sounds for a daily Danish news crossword."
+    "line": "Sounds for a daily Danish news crossword.",
+    "track": "music/tracks/nykryds.mp3"
   },
   {
     "title": "Everything once",
@@ -22,7 +23,9 @@
       79,
       79
     ],
-    "line": "Tigeroak's second studio album."
+    "line": "Tigeroak's second studio album.",
+    "track": "music/tracks/everything-once.mp3",
+    "trackName": "Okay"
   },
   {
     "title": "Wanderless",
@@ -42,7 +45,8 @@
     "link": "https://open.spotify.com/album/25vxBZw9GqsVDBSsREmk9h",
     "cover": "https://i.scdn.co/image/ab67616d0000b273b133459684e95d177d6aa0a0",
     "group": "production",
-    "line": "Single by Selma."
+    "line": "Single by Selma.",
+    "track": "music/tracks/watercolor-world.mp3"
   },
   {
     "title": "Stay close",
@@ -57,7 +61,9 @@
       122,
       120
     ],
-    "line": "Tigeroak EP, recorded in Aarhus."
+    "line": "Tigeroak EP, recorded in Aarhus.",
+    "track": "music/tracks/stay-close.mp3",
+    "trackName": "Call"
   },
   {
     "title": "The words around me",
@@ -67,7 +73,9 @@
     "link": "https://open.spotify.com/album/2i37EaRIXeFHMbwQmEJUIu",
     "cover": "https://i.scdn.co/image/ab67616d0000b2732f2b3b74a4a6ab664aaaa1a3",
     "group": "solo",
-    "line": "Debut album from my solo project lyd-lau."
+    "line": "Debut album from my solo project lyd-lau.",
+    "track": "music/tracks/the-words-around-me.mp3",
+    "trackName": "Vi lever"
   },
   {
     "title": "Living and living",
@@ -82,6 +90,8 @@
       85,
       73
     ],
-    "line": "Tigeroak's debut album, on April Records."
+    "line": "Tigeroak's debut album, on April Records.",
+    "track": "music/tracks/living-and-living.mp3",
+    "trackName": "Living and Living"
   }
 ]
