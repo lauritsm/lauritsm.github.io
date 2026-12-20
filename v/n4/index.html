@@ -13,7 +13,7 @@
   /* the left column stays put for the whole page, so the dot never scrolls away */
   .wrap { display: block; padding-left: max(260px, 30%); }
   aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; }
-  #about { position: relative; z-index: 5; }
+  #about { position: relative; z-index: 15; }
   #about { height: 420vh; }
   .sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
   #lens { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 20; }
@@ -116,7 +116,8 @@
       // in the small window the whole head fits inside the circle
       const sw = Math.max(rad * 2 * 2.4, 1), sh = sw * img.height / img.width;
       const w = mix(sw, base.w, open), h = mix(sh, base.h, open);
-      const fx = mix(cx - FACE.x * sw, base.x, open), fy = mix(cy - FACE.y * sh, base.y, open);
+      const by = Math.max(H - base.h, -base.h * .08);     // keep the top of the head in frame
+      const fx = mix(cx - FACE.x * sw, base.x, open), fy = mix(cy - FACE.y * sh, by, open);
       g.save(); g.beginPath(); g.arc(cx, cy, Math.max(0, rad), 0, Math.PI * 2); g.clip();
       g.filter = "grayscale(1)";
       g.drawImage(img, fx, fy, w, h);
