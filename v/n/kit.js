@@ -125,18 +125,62 @@ export async function buildWork({ featured, list, stage, player }) {
     const blocks = [...textBits()].map(n => n.getBoundingClientRect())
       .filter(r => r.width && r.right > gx && r.left < b.left && r.bottom > b.top && r.top < b.bottom);
     const free = y => blocks.every(r => y < r.top - 4 || y > r.bottom + 4);
-    // every free gap beside the box, then a random one (kept for as long as the box is open)
-    const gaps = [];
-    for (let y = b.top + 10; y < b.bottom - 10; y += 2) if (free(y)) gaps.push(y);
-    if (!shape) shape = { pick: Math.random(), r: 25 + Math.random() * 70, sway: (Math.random() * 2 - 1), bend: Math.random() };
-    const y2 = gaps.length ? gaps[Math.floor(shape.pick * gaps.length)] : b.top + 14;
-    // down the empty strip left of the list with a random sway, a soft random bend, then across
+    // the empty strip between the left column and the list
+    const inkRight = n => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getBoundingClientRect().right; };
+    const L = Math.max(0, ...[...document.querySelectorAll("aside > *:not(.player)")].map(n => n.matches(".stage") ? n.getBoundingClientRect().right : inkRight(n))) + 18;
+    const band = Math.max(10, gx - L);
+    // free gaps beside the box, grouped into runs
+    const runs = []; let run = null;
+    for (let y = b.top + 8; y < b.bottom - 8; y += 2) {
+      if (free(y)) { if (run && y - run[1] <= 2) run[1] = y; else runs.push(run = [y, y]); }
+    }
+    if (!shape) {
+      shape = { pick: Math.random(), r: 20 + Math.random() * 80, waves: 1 + Math.floor(Math.random() * 3),
+                amp: .3 + Math.random() * .7, loop: Math.random() < .45 ? .2 + Math.random() * .6 : -1,
+                loopR: .25 + Math.random() * .2, hw: 1 + Math.floor(Math.random() * 4), phase: Math.random() * 6.28, born: performance.now() };
+    }
+    const gap = runs.length ? runs[Math.floor(shape.pick * runs.length)] : [b.top + 14, b.top + 14];
+    const y2 = (gap[0] + gap[1]) / 2, gapAmp = Math.max(0, Math.min(6, (gap[1] - gap[0]) / 2 - 3));
     const dy = y2 - y1, sgn = Math.sign(dy) || 1;
-    const r = Math.max(0, Math.min(shape.r, Math.abs(dy) * .8, b.left - gx - 10));
-    const swayX = gx - 8 - Math.abs(shape.sway) * Math.min(70, Math.abs(dy) * .25);
+    // the bend must not touch any text either: shrink it until it is clear
+    const allText = [...textBits()].map(n => n.getBoundingClientRect()).filter(q => q.width);
+    const hits = (x, y) => allText.some(q => x > q.left - 3 && x < q.right + 3 && y > q.top - 3 && y < q.bottom + 3);
+    let r = Math.max(0, Math.min(shape.r, Math.abs(dy) * .7, b.left - gx - 10));
+    const bendHits = rr => { for (let i = 1; i <= 16; i++) { const a = i / 16 * Math.PI / 2; if (hits(gx + rr * (1 - Math.cos(a)), y2 - sgn * rr + sgn * rr * Math.sin(a))) return true; } return false; };
+    while (r > 3 && bendHits(r)) r *= .8;
     const ym = y2 - sgn * r;
-    const k1 = .2 + shape.bend * .6;
-    line.setAttribute("d", `M ${gx} ${y1} C ${swayX} ${y1 + (ym - y1) * .33}, ${swayX} ${y1 + (ym - y1) * .66}, ${gx} ${ym} C ${gx} ${y2 - sgn * r * (1 - k1)}, ${gx + r * k1} ${y2}, ${gx + r} ${y2} L ${b.left} ${y2}`);
+    const pts = [];
+    // 1. wander through the empty strip, with waves and sometimes a loop
+    const n = Math.max(12, Math.ceil(Math.abs(ym - y1) / 3));
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, env = Math.sin(Math.PI * t);
+      let x = gx - band * .9 * shape.amp * env * (.5 - .5 * Math.cos(2 * Math.PI * shape.waves * t + shape.phase * 0)) ;
+      const y = y1 + (ym - y1) * t;
+      pts.push([x, y]);
+      if (shape.loop > 0 && Math.abs(t - shape.loop) < .5 / n) {
+        const lr = Math.min(band * shape.loopR, Math.abs(ym - y1) / 4, 30);
+        const cx = Math.max(L + lr, x - lr);
+        if (lr >= 10) for (let j = 1; j < 24; j++) { const a = j / 24 * 2 * Math.PI; pts.push([cx + lr * Math.cos(a), y - sgn * lr * Math.sin(a)]); }
+      }
+    }
+    // 2. a soft bend
+    for (let i = 1; i <= 12; i++) {
+      const t = i / 12, a = t * Math.PI / 2;
+      pts.push([gx + r * (1 - Math.cos(a)), ym + sgn * r * Math.sin(a)]);
+    }
+    // 3. along the gap to the box, with a small wave that stays inside the gap
+    const x0 = gx + r, span = Math.max(1, b.left - x0), m = Math.max(4, Math.ceil(span / 4));
+    for (let i = 1; i <= m; i++) {
+      const s = i / m;
+      pts.push([x0 + span * s, y2 + gapAmp * Math.sin(2 * Math.PI * shape.hw * s + shape.phase) * Math.sin(Math.PI * s)]);
+    }
+    line.setAttribute("d", "M " + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L "));
+    // draws itself from the box to the dot
+    const len = line.getTotalLength(), q = Math.min(1, (performance.now() - shape.born) / 1300);
+    const eq = 1 - (1 - q) ** 3;
+    line.style.strokeDasharray = `${len} ${len}`;
+    line.style.strokeDashoffset = -len * (1 - eq);
+    dotEl.style.opacity = q > .92 ? 1 : 0;
     dotEl.setAttribute("cx", gx); dotEl.setAttribute("cy", y1);
   }
   const tie = () => {
