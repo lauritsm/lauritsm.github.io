@@ -81,6 +81,8 @@ export async function createPlayer(canvas, button, label) {
 }
 
 /* ---------- the work: Tigeroak featured at the top, the rest grouped below ---------- */
+export let lastTint = null;
+export { inkFor } from "../../app.js?v=7";
 export async function buildWork({ featured, list, stage, more, player }) {
   const all = await loadProjects();
   preload(all);
@@ -114,6 +116,7 @@ export async function buildWork({ featured, list, stage, more, player }) {
     more.classList.add("open");
     player && player.switchTo(p);
     const c = await tintFor(p);
+    if (c) lastTint = c;
     if (isOpen && current === p && c) paint(c);
   }
   function close() {
