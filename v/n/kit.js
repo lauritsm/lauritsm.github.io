@@ -118,9 +118,9 @@ export async function buildWork({ featured, list, stage, player }) {
   const textBits = () => list.closest("main").querySelectorAll(".row .top, .row .l, .feat img, .feat .txt > span, h2, .label");
   function route() {
     const isFeat = picked.classList.contains("feat");
-    const ref = (isFeat ? picked.querySelector(".t") : picked).getBoundingClientRect();
+    const ref = picked.querySelector(".t").getBoundingClientRect();   // centred on the title
     const gx = list.closest("main").getBoundingClientRect().left - 12.5;   // the dot's x, in the gutter
-    const y1 = ref.top + (isFeat ? ref.height / 2 : 11);
+    const y1 = ref.top + ref.height / 2;
     const b = box.getBoundingClientRect();
     const blocks = [...textBits()].map(n => n.getBoundingClientRect())
       .filter(r => r.width && r.right > gx && r.left < b.left && r.bottom > b.top && r.top < b.bottom);
