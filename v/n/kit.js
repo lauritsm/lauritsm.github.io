@@ -139,7 +139,7 @@ export async function buildWork({ featured, list, stage, more, player }) {
     const b = el("button", i === 0 ? "feat big" : "feat");
     const img = el("img"); img.src = p.cover; img.alt = `cover of ${p.title}`; img.loading = i ? "lazy" : "eager";
     const txt = el("span", "txt");
-    txt.append(el("span", "t", p.title), el("span", "y", p.date.slice(0, 4)), role(p), el("span", "l", p.line || ""));
+    txt.append(el("span", "t", p.title), el("span", "y", p.date.slice(0, 4)), el("span", "l", p.line || ""));
     if (i === 0 && p.press) {
       const q = el("span", "press");
       q.append(el("span", "q", `“${p.press.quote}”`), el("span", "src", p.press.source));
@@ -157,7 +157,7 @@ export async function buildWork({ featured, list, stage, more, player }) {
       const b = el("button", "row");
       const top = el("span", "top");
       top.append(el("span", "t", p.title), el("span", "a", p.artist || ""), el("span", "y", p.date.slice(0, 4)));
-      b.append(top, role(p), el("span", "l", p.line || ""));
+      b.append(top, el("span", "l", p.line || ""));
       hook(b, p); g.append(b);
     }
     list.append(g);
