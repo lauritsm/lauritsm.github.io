@@ -9,7 +9,8 @@ const isMusicLink = l => /spotify|bandcamp|apple|youtube|tidal|soundcloud|deezer
 /* ---------- player: one track at a time, and it can switch ----------
    each project can have its own song ("track" in projects.json). until one
    is uploaded, the project plays the site's background track. */
-export async function createPlayer(canvas, button, label) {
+export async function createPlayer(canvas, button, label, opts = {}) {
+  const auto = opts.autoplay !== false;   // the live site starts music only on the about page
   const site = await fetch(`${ROOT}site.json?t=${Date.now()}`, { cache: "no-store" }).then(r => r.json()).catch(() => ({}));
   const fallback = site.music ? ROOT + site.music : null;
   const audio = new Audio();
@@ -32,7 +33,16 @@ export async function createPlayer(canvas, button, label) {
     catch { button.dataset.state = "off"; }
   }
   P.playing = () => !audio.paused;
+  P.trackOnly = !auto;
+  P.background = () => {
+    if (label) label.textContent = "";
+    if (!fallback) return;
+    if (!audio.src.endsWith(fallback.replace(ROOT, ""))) audio.src = fallback;
+    if (audio.paused) play();
+  };
+  P.isBackground = () => !!fallback && audio.src.endsWith(fallback.replace(ROOT, ""));
   P.switchTo = async (p) => {
+    if (p && !p.track && !auto) { audio.pause(); button.dataset.state = "off"; if (label) label.textContent = ""; return; }
     const src = p && p.track ? ROOT + p.track : fallback;
     if (label) label.textContent = p && p.track ? (p.trackName ? `${p.trackName} · ${p.title}` : p.title) : "";
     if (!src) return;
@@ -43,15 +53,15 @@ export async function createPlayer(canvas, button, label) {
     }
   };
   button.dataset.state = fallback ? "off" : "none";
-  button.addEventListener("click", () => audio.paused ? play() : (audio.pause(), button.dataset.state = "off"));
-  play();
+  if (auto) button.addEventListener("click", () => audio.paused ? play() : (audio.pause(), button.dataset.state = "off"));
+  if (auto) play();
   const kick = e => {
     if (e.target.closest && e.target.closest("[data-player]")) return;
     if (P.ac) P.ac.resume();
     if (audio.paused) play();
     for (const ev of ["pointerdown", "keydown", "touchend"]) removeEventListener(ev, kick, true);
   };
-  for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, kick, true);
+  if (auto) for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, kick, true);
 
   // waveform: still when off, scaled up so quiet parts still move.
   // P.wave(canvas, colourFrom, when) draws another one, e.g. in the info box.
@@ -258,7 +268,7 @@ export async function buildWork({ featured, list, stage, player }) {
     const go = $(".b-go");
     go.href = p.link || "#"; go.hidden = !p.link; go.textContent = isMusicLink(p.link) ? "listen to all of it ↗" : "visit ↗";
     box.classList.remove("in"); box.hidden = false; place(node);
-    if (player) { await player.switchTo(p); player.play(); }
+    if (player) { await player.switchTo(p); if (p.track || !player.trackOnly) player.play(); }
     const c = await tintFor(p);
     if (!(isOpen && current === p)) return;
     if (c) {

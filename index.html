@@ -14,20 +14,36 @@
   aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; }
   aside .hint { margin: 22px 0 0; font-size: 12px; color: var(--muted); }
 
-  /* your photo: sits in the top right corner, and on the way down it moves
-     into the about page, laid out like a cv, mirrored */
   aside .me { width: 124px; height: 158px; object-fit: cover; filter: grayscale(1); display: block; margin-bottom: 24px; }
-  #about { padding: 80px 0 45vh; }
-  .cv { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 0 48px; min-height: 92vh; }
+  .mute { display: inline-flex; vertical-align: -3px; margin-left: 6px; padding: 2px; color: var(--ink); cursor: pointer; }
+  .mute svg { width: 15px; height: 15px; }
+  .mute .off { display: none; }
+  .mute[aria-pressed="true"] .on { display: none; }
+  .mute[aria-pressed="true"] .off { display: inline; }
+
+  /* two pages: work and about, each snaps cleanly into place */
+  html { scroll-snap-type: y mandatory; }
+  main { padding: 0 56px 0 0; }
+  .page { scroll-snap-align: start; box-sizing: border-box; }
+  #work { min-height: 100vh; padding: 36px 0 56px; position: relative; }
+  .next { display: inline-block; margin-top: 40px; font-size: 12px; color: var(--muted); border-bottom: 1px solid currentColor; }
+  #about { height: 100vh; padding: 36px 0; position: relative; }
+  #bigwave { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: 34%; height: 150px; display: block; pointer-events: none; }
+  .cv .cv-right p { max-width: 34ch; margin-left: auto; }
+  nav a.here { color: var(--ink); }
+  body.about-page { background-color: #efece5; --muted: #8a857b; }
+
+  .cv { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; height: 100%; }
   .cv h3 { font: 700 13px/1.3 Helvetica, Arial, sans-serif; text-transform: uppercase; margin: 0 0 2px; color: var(--ink); }
   .cv p { margin: 0; }
-  .cv-right { grid-column: 2; grid-row: 1 / 3; text-align: right; display: flex; flex-direction: column; gap: 34px; }
-  .cv-right .contact { margin-top: auto; }
-  .cv-work { grid-column: 1; grid-row: 1 / 3; align-self: end; display: flex; flex-direction: column; gap: 14px; padding-top: 60px; }
+  .cv-right { grid-column: 2; text-align: right; display: flex; flex-direction: column; gap: 34px; }
+  .cv-right .avail { margin-top: auto; }
+  .cv-work { grid-column: 1; grid-row: 1; align-self: end; display: flex; flex-direction: column; gap: 14px; }
   .cv-work h3 { margin-bottom: 4px; }
   .cv .soft { color: var(--muted); }
-  .cv a { border-bottom: 1px solid currentColor; }
   @media (max-width: 760px) {
+    html { scroll-snap-type: none; }
+    #about { height: auto; }
     .cv { grid-template-columns: 1fr; }
     .cv-right, .cv-work { grid-column: 1; grid-row: auto; text-align: left; }
   }
@@ -43,45 +59,69 @@
       <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br>
       <a href="tel:+4529867765">+45 29 86 77 65</a><br>
       <a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a></div>
-    <p class="hint">press any project to listen:)</p>
+    <p class="hint">press any project to listen:)<button class="mute" type="button" aria-pressed="false" aria-label="mute all sound" title="mute all sound"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z" fill="currentColor"/><path class="on" d="M11 5.5c.9.7 1.3 1.6 1.3 2.5s-.4 1.8-1.3 2.5M12.8 3.8c1.4 1.1 2.1 2.6 2.1 4.2s-.7 3.1-2.1 4.2"/><path class="off" d="M11 5.8l4 4.4M15 5.8l-4 4.4"/></svg></button></p>
     <div class="stage" id="stage"></div>
-    <button class="player" data-player><canvas></canvas><span class="lbl"></span><span class="now" id="now"></span></button>
   </aside>
-  <main id="work">
-    <p class="label">tigeroak</p>
-    <div id="featured"></div>
-    <div id="list"></div>
-    <section id="about">
+  <main>
+    <section id="work" class="page">
+      <p class="label">tigeroak</p>
+      <div id="featured"></div>
+      <div id="list"></div>
+      <a class="next" href="#about">about ↓</a>
+    </section>
+    <section id="about" class="page">
+      <canvas id="bigwave" data-player aria-hidden="true"></canvas>
       <div class="cv">
+        <div class="cv-work" id="cvwork"><h3>Selected work</h3></div>
         <div class="cv-right">
-          <div class="blk"><h3>Laurits Steen Møberg</h3><p>Producer, mixing and mastering engineer</p></div>
-          <div class="blk"><h3>About me</h3><p>[your text about yourself goes here. a few lines, or a paragraph. you said you'd write it, so this is just room for it.]</p></div>
-          <div class="blk"><h3>What I do</h3><p>Production<br>Mixing<br>Mastering<br>Songwriting<br>Sound design</p></div>
-          <div class="blk contact"><h3>Contact</h3><p><a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br><a href="tel:+4529867765">+45 29 86 77 65</a><br><a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a></p>
-            <p class="soft" style="margin-top:10px">available for mixing, mastering and production</p></div>
+          <div><h3>Laurits Steen Møberg</h3><p>Producer, mixing and mastering engineer</p></div>
+          <div><h3>About me</h3><p>[your text about yourself goes here. a few lines, or a paragraph. you said you'd write it, so this is just room for it.]</p></div>
+          <div><h3>What I do</h3><p>Production<br>Mixing<br>Mastering<br>Songwriting<br>Sound design</p></div>
+          <p class="soft avail">available for mixing, mastering and production</p>
         </div>
-        <div class="cv-work blk" id="cvwork"><h3>Selected work</h3></div>
       </div>
     </section>
   </main>
 </div>
 <script type="module">
-  import { createPlayer, buildWork } from "./v/n/kit.js?v=21";
+  import { createPlayer, buildWork } from "./v/n/kit.js?v=22";
   import { loadProjects } from "./app.js?v=10";
-  const pl = document.querySelector(".player");
-  const player = await createPlayer(pl.querySelector("canvas"), pl, document.getElementById("now"));
-  buildWork({ featured: document.getElementById("featured"), list: document.getElementById("list"),
+  // the waveform lives big in the middle of the about page
+  const big = document.getElementById("bigwave");
+  const player = await createPlayer(big, document.getElementById("about"), null, { autoplay: false });
+  const work = await buildWork({ featured: document.getElementById("featured"), list: document.getElementById("list"),
               stage: document.getElementById("stage"), player });
 
   // selected work for the cv, straight from projects.json
-  const work = document.getElementById("cvwork");
+  const cvwork = document.getElementById("cvwork");
   for (const p of await loadProjects()) {
     const d = document.createElement("div");
     const a = document.createElement("p"); a.textContent = `${p.title} · ${p.artist || ""}`;
     const b = document.createElement("p"); b.className = "soft"; b.textContent = `${p.role} | ${p.date.slice(0, 4)}`;
-    d.append(a, b); work.append(d);
+    d.append(a, b); cvwork.append(d);
   }
 
+
+  // mute everything
+  const mute = document.querySelector(".mute");
+  mute.addEventListener("click", () => {
+    const m = mute.getAttribute("aria-pressed") !== "true";
+    mute.setAttribute("aria-pressed", m); player.audio.muted = m;
+  });
+
+  // page two: background music, slightly different colours, the open project closes
+  const about = document.getElementById("about"), links = document.querySelectorAll("nav a");
+  let onAbout = false;
+  const want = () => { if (onAbout && !player.audio.muted) player.background(); };
+  new IntersectionObserver(([e]) => {
+    onAbout = e.intersectionRatio > .55;
+    document.body.classList.toggle("about-page", onAbout);
+    links.forEach(a => a.classList.toggle("here", a.getAttribute("href") === (onAbout ? "#about" : "#work")));
+    if (onAbout) { work.close(); want(); }
+    else if (player.isBackground()) player.pause();
+  }, { threshold: [0, .55, 1] }).observe(about);
+  // browsers only start sound after a click or key press; try again on the first one
+  for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, () => { if (onAbout && player.audio.paused) want(); }, true);
 </script>
 </body>
 </html>
