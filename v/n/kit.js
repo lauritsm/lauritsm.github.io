@@ -105,6 +105,24 @@ export async function buildWork({ featured, list, stage, player }) {
     <div class="b-play"><canvas></canvas></div>
     <a class="b-go" target="_blank" rel="noopener"></a>`;
   document.body.append(box);
+  // a dot marks the project you pressed, and a thin line runs from it to its box
+  const svgNS = "http://www.w3.org/2000/svg";
+  const wire = document.createElementNS(svgNS, "svg"); wire.classList.add("wire");
+  const line = document.createElementNS(svgNS, "line"); wire.append(line);
+  document.body.append(wire);
+  let picked = null;
+  const tie = () => {
+    if (isOpen && picked && box.classList.contains("in")) {
+      const isFeat = picked.classList.contains("feat");
+      const d = (isFeat ? picked.querySelector(".txt") : picked).getBoundingClientRect(), b = box.getBoundingClientRect();
+      const x1 = d.left - 12.5, y1 = d.top + (isFeat ? 13 : 11);     // the dot, just left of the title
+      const x2 = Math.max(b.left, Math.min(x1, b.right)), y2 = Math.max(b.top, Math.min(y1, b.bottom));
+      line.setAttribute("x1", x1); line.setAttribute("y1", y1); line.setAttribute("x2", x2); line.setAttribute("y2", y2);
+      wire.classList.add("on");
+    } else wire.classList.remove("on");
+    requestAnimationFrame(tie);
+  };
+  queueMicrotask(tie);
   const $ = s => box.querySelector(s);
   let current = null, idle, isOpen = false;
   const mine = () => player && current && current.track && player.audio.src.endsWith(current.track);
@@ -154,11 +172,12 @@ export async function buildWork({ featured, list, stage, player }) {
     const c = await tintFor(p);
     if (!(isOpen && current === p)) return;
     if (c) { lastTint = paint(c, p.invert); box.style.background = lastTint.bg; }
+    picked?.classList.remove("picked"); picked = node; node.classList.add("picked");
     box.offsetWidth; box.classList.add("in");     // fades in together with the page colour
   }
   function close() {
     if (!isOpen) return;
-    isOpen = false; box.hidden = true; box.classList.remove("in"); box.style.background = ""; paint(null); rest();
+    isOpen = false; box.hidden = true; box.classList.remove("in"); picked?.classList.remove("picked"); picked = null; box.style.background = ""; paint(null); rest();
   }
   addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   addEventListener("click", e => { if (isOpen && !e.target.closest(".box, .row, .feat, [data-player]")) close(); });
