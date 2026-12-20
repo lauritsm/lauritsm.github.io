@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laurits Steen Møberg · c1b simpler ending</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../base.css?v=2">
+<link rel="stylesheet" href="../n/page.css?v=3">
+<style>
+
+  .wrap { display: block; padding-left: max(260px, 30%); }
+  aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; }
+  #about { height: 200vh; position: relative; z-index: 15; }
+  #tint { position: fixed; inset: 0; z-index: 12; pointer-events: none; opacity: 0; }
+  #dot { position: fixed; left: 0; top: 0; border-radius: 50%; background: #d7141a; z-index: 13; pointer-events: none; display: none; will-change: transform; }
+  .sticky { position: sticky; top: 0; height: 100vh; z-index: 14; }
+  .words { position: absolute; max-width: 32ch; }
+  .words img { width: 108px; height: 136px; object-fit: cover; filter: grayscale(1); display: block; margin-bottom: 22px; }
+  .about-text { font-size: 15px; margin: 0 0 16px; }
+  .about-note { opacity: .75; }
+  .about-note a, .back { border-bottom: 1px solid currentColor; }
+  .back { display: inline-block; margin-top: 26px; font-size: 12px; cursor: pointer; }
+
+  .words { left: 50%; top: 50%; transform: translate(-50%, -20%); text-align: center; opacity: 0; transition: opacity 1s ease; }
+  .words img { margin: 0 auto 22px; }
+  .words.on { opacity: 1; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <div><span class="logo"></span>&nbsp; <span class="name">Laurits Steen Møberg</span></div>
+    <nav><a href="#work">work</a><a href="#about">about</a></nav>
+    <div class="intro">production, mixing and mastering.<br>
+      <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br>
+      <a href="tel:+4529867765">+45 29 86 77 65</a><br>
+      <a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a></div>
+    <div class="stage" id="stage"></div>
+    <div class="more" id="more" aria-live="polite"><div><div class="in">
+      <p class="ttl"></p><p class="muted artist"></p><p class="role"></p><p class="muted date"></p>
+      <a class="go" target="_blank" rel="noopener"></a>
+    </div></div></div>
+    <button class="player" data-player><canvas></canvas><span class="lbl"></span><span class="now" id="now"></span></button>
+  </aside>
+  <main id="work">
+    <p class="label">tigeroak</p>
+    <div id="featured"></div>
+    <p class="label">other work</p>
+    <div id="list"></div>
+  </main>
+</div>
+<div id="tint"></div><div id="dot"></div>
+<section id="about"><div class="sticky">
+  <div class="words" id="words">
+    <img src="../../photo.jpg" alt="Laurits Steen Møberg">
+    <p class="about-text">[your text about yourself goes here. a few lines, or a paragraph. you said you'd write it, so this is just room for it.]</p>
+      <p class="about-note">available for mixing, mastering and production · <a href="mailto:laurits.moberg@gmail.com">write me</a></p>
+    <a class="back" id="back">↑ back to the work</a>
+  </div>
+</div></section>
+<p class="preview-note">c1b simpler ending · <a href="../c1/">c1 centre</a> · <a href="../c2/">c2 aside</a> · <a href="../c3/">c3 reveal</a> · <a href="../../">live site</a></p>
+<script type="module">
+  import { createPlayer, buildWork, progressOf, ease, lastTint, inkFor } from "../n/kit.js?v=4";
+  const pl = document.querySelector(".player");
+  const player = await createPlayer(pl.querySelector("canvas"), pl, document.getElementById("now"));
+  buildWork({ featured: document.getElementById("featured"), list: document.getElementById("list"),
+              stage: document.getElementById("stage"), more: document.getElementById("more"), player });
+
+  // the little red dot by your name lets go as you reach the end of the work,
+  // drifts out and grows into a solid red circle that breathes with the music.
+  // the page behind takes the colour of the last project you clicked.
+  const about = document.getElementById("about"), words = document.getElementById("words");
+  const dot = document.getElementById("dot"), tint = document.getElementById("tint");
+  const logo = document.querySelector("aside .logo");
+  document.getElementById("back").addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const mix = (a, b, k) => a + (b - a) * k;
+  let breath = 0;
+  function state() {
+    const r = about.getBoundingClientRect();
+    const t = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
+    const pre = Math.max(0, Math.min(1, (innerHeight - r.top) / innerHeight));
+    const live = player.analyser && player.playing();
+    let bass = 0;
+    if (live) { player.analyser.getByteFrequencyData(player.freq); bass = (player.freq[2] + player.freq[3] + player.freq[4] + player.freq[5]) / (4 * 255); }
+    breath += (bass - breath) * .12;
+    const lr = logo.getBoundingClientRect();
+    return { t, pre, breath, home: { x: lr.left + lr.width / 2, y: lr.top + lr.height / 2, r: lr.width / 2 } };
+  }
+  function place(x, y, rad) {
+    dot.style.display = rad > 0 ? "block" : "none";
+    dot.style.width = dot.style.height = rad * 2 + "px";
+    dot.style.transform = `translate(${x - rad}px, ${y - rad}px)`;
+  }
+  function colour(k) {
+    const bg = lastTint?.bg || "#fdfdfb";
+    tint.style.background = bg; tint.style.opacity = k;
+    const ink = lastTint?.ink || "#111";
+    return ink;
+  }
+
+  // simpler ending: the dot drifts to the middle, grows only a little and
+  // rests above your text. nothing fills the screen.
+  (function frame() {
+    const { t, pre, breath, home } = state();
+    logo.style.opacity = pre > .02 ? 0 : 1;
+    const travel = ease(seg(pre, 0, 1) * .6 + seg(t, 0, .4) * .4);
+    const W = innerWidth, H = innerHeight;
+    const rest = Math.min(W, H) * .07;
+    const rad = mix(home.r, rest, travel) * (1 + breath * .08 * travel);
+    place(mix(home.x, W / 2, travel), mix(home.y, H * .3, travel), pre > 0 ? rad : 0);
+    words.style.color = colour(ease(seg(t, 0, .5)) * .9);
+    words.classList.toggle("on", t > .35);
+    requestAnimationFrame(frame);
+  })();
+
+</script>
+</body>
+</html>

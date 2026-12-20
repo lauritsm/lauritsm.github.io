@@ -82,12 +82,21 @@ export function inkFor(bg) {
   const soft = `hsl(${th} ${Math.round(ts * 100)}% ${Math.round(tl * 100)}% / .72)`;
   return { ink, muted: soft, accent: ink };
 }
-export function paint(bg) {
-  const st = document.body.style;
-  if (!bg) { st.backgroundColor = ""; for (const v of ["--ink", "--muted", "--accent"]) st.removeProperty(v); return; }
+// colours for a project's page. `invert` swaps them: the text colour becomes
+// the page and the cover colour becomes the text.
+export function coloursFor(bg, invert) {
   const c = inkFor(bg);
-  st.backgroundColor = bg;
-  st.setProperty("--ink", c.ink); st.setProperty("--muted", c.muted); st.setProperty("--accent", c.accent);
+  if (!c) return null;
+  if (!invert) return { bg, ink: c.ink, muted: c.muted };
+  return { bg: c.ink, ink: bg, muted: bg.replace(")", " / .72)") };
+}
+export function paint(bg, invert) {
+  const st = document.body.style;
+  const c = bg && coloursFor(bg, invert);
+  if (!c) { st.backgroundColor = ""; for (const v of ["--ink", "--muted", "--accent"]) st.removeProperty(v); return null; }
+  st.backgroundColor = c.bg;
+  st.setProperty("--ink", c.ink); st.setProperty("--muted", c.muted); st.setProperty("--accent", c.ink);
+  return c;
 }
 
 const tintCache = new Map();

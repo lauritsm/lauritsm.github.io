@@ -25,13 +25,29 @@ nav a:hover { color: var(--accent); }
 main { padding: 36px 56px 100px 0; }
 .label { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; transition: color 1s ease; }
 
-/* tigeroak, featured */
-#featured { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-bottom: 64px; }
-.feat { text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-content: start; }
-.feat img { grid-column: 1 / -1; width: 100%; aspect-ratio: 1; object-fit: cover; display: block; margin-bottom: 10px; }
-.feat .y { color: var(--muted); }
-.feat .l { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+/* tigeroak: the newest album large, with a press line; older ones small underneath */
+#featured { margin-bottom: 64px; }
+.feat { text-align: left; display: grid; align-content: start; }
+.feat img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.feat .txt { display: flex; flex-direction: column; gap: 3px; }
+.feat .t { font-weight: 400; }
+.feat .y, .feat .l { color: var(--muted); transition: color 1s ease; }
+.feat .l { font-size: 12px; }
 .feat:hover .t, .feat.on .t { color: var(--accent); }
+.feat.big { grid-template-columns: minmax(0, 1.1fr) 1fr; gap: 28px; align-items: end; }
+.feat.big .t { font-size: 26px; line-height: 1.1; }
+.press { margin-top: 18px; display: block; max-width: 34ch; }
+.press .q { display: block; font-size: 17px; line-height: 1.35; }
+.press .src { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); transition: color 1s ease; }
+.small { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 30px; }
+.small .feat img { margin-bottom: 8px; }
+
+/* your role, in the accent colour on every project */
+.role { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); transition: color 1s ease; }
+.feat .role { margin-top: 2px; }
+.feat.big .role { font-size: 12px; margin-top: 6px; }
+.row .role { margin-top: 3px; }
+.more .role { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin: 6px 0; }
 
 /* other work */
 .group { margin-bottom: 40px; }
@@ -53,5 +69,6 @@ main { padding: 36px 56px 100px 0; }
   aside { position: static; height: auto; }
   .stage { display: none; }
   main { padding: 0 24px 80px; }
-  #featured { grid-template-columns: 1fr 1fr; }
+  .feat.big { grid-template-columns: 1fr; }
+  .small { grid-template-columns: 1fr 1fr; }
 }

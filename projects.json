@@ -8,7 +8,8 @@
     "cover": "covers/nykryds.svg",
     "group": "sound design",
     "line": "Sounds for a daily Danish news crossword.",
-    "track": "music/tracks/nykryds.mp3"
+    "track": "music/tracks/nykryds.mp3",
+    "invert": true
   },
   {
     "title": "Everything once",
@@ -25,7 +26,11 @@
     ],
     "line": "Tigeroak's second studio album.",
     "track": "music/tracks/everything-once.mp3",
-    "trackName": "Okay"
+    "trackName": "Okay",
+    "press": {
+      "quote": "a warm, enveloping atmosphere that is well worth immersing yourself in",
+      "source": "Mads Kornum, All That"
+    }
   },
   {
     "title": "Wanderless",
@@ -75,7 +80,8 @@
     "group": "solo",
     "line": "Debut album from my solo project lyd-lau.",
     "track": "music/tracks/the-words-around-me.mp3",
-    "trackName": "Vi lever"
+    "trackName": "Vi lever",
+    "invert": true
   },
   {
     "title": "Living and living",

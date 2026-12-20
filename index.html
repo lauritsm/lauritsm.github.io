@@ -5,141 +5,117 @@
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laurits Steen Møberg</title>
-<meta name="description" content="music Laurits Steen Møberg has worked on">
-<meta property="og:title" content="Laurits Steen Møberg">
-<meta property="og:type" content="website">
+<meta name="description" content="Laurits Steen Møberg: production, mixing and mastering.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="base.css?v=2">
+<link rel="stylesheet" href="v/n/page.css?v=3">
 <style>
-  /* version a: index. a quiet left column, the work as a typeset index on the right */
-  body { min-height: 100vh; transition: background-color 1.4s ease; }
-  .wrap { display: grid; grid-template-columns: minmax(260px, 32%) 1fr; min-height: 100vh; }
-  aside { position: sticky; top: 0; height: 100vh; padding: 36px 40px; display: flex; flex-direction: column; }
-  .name { font-weight: 400; }
-  .intro { margin-top: 40px; max-width: 30ch; }
-  .intro p { margin: 0 0 12px; }
-  .intro a { white-space: nowrap; }
-  .stage { margin-top: auto; width: 240px; height: 240px; position: relative; }
-  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-  .stage img.show { opacity: 1; z-index: 1; }
-  /* clicking a title: the info unfolds under the cover */
-  .more { display: grid; grid-template-rows: 0fr; opacity: 0; width: 240px; transition: grid-template-rows .6s cubic-bezier(.45,0,.25,1), opacity .6s ease; }
-  .more.open { grid-template-rows: 1fr; opacity: 1; }
-  .more > div { overflow: hidden; }
-  .more .in { padding-top: 14px; }
-  .more p { margin: 0 0 2px; }
-  .more .ttl { font-weight: 400; }
-  .more .role { color: var(--accent); }
-  .more .go { display: inline-block; margin-top: 6px; color: var(--accent); border-bottom: 1px solid currentColor; }
-  .player { margin-top: 28px; margin-bottom: 0; align-self: flex-start; }
-  main { padding: 36px 56px 120px 0; }
-  .group { margin-bottom: 44px; }
-  .group h2 { font: 400 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; }
-  .row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; width: 100%; text-align: left; padding: 5px 0; }
-  .row:focus { outline: none; }
-  .row .a { color: var(--muted); transition: color 1s ease; }
-  .row, .group h2, .more .role, .more .go { transition: color 1s ease; }
-  .row .y { color: var(--muted); font-variant-numeric: tabular-nums; }
-  .row:hover, .row:hover .a, .row.on, .row.on .a { color: var(--accent); }
-  @media (max-width: 760px) {
-    .wrap { grid-template-columns: 1fr; }
-    aside { position: static; height: auto; }
-    .stage { display: none; }
-    main { padding: 0 24px 80px; }
-  }
+
+  .wrap { display: block; padding-left: max(260px, 30%); }
+  aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; }
+  #about { height: 300vh; position: relative; z-index: 15; }
+  #tint { position: fixed; inset: 0; z-index: 12; pointer-events: none; opacity: 0; }
+  #dot { position: fixed; left: 0; top: 0; border-radius: 50%; background: #d7141a; z-index: 13; pointer-events: none; display: none; will-change: transform; }
+  .sticky { position: sticky; top: 0; height: 100vh; z-index: 14; }
+  .words { position: absolute; max-width: 32ch; }
+  .words img { width: 108px; height: 136px; object-fit: cover; filter: grayscale(1); display: block; margin-bottom: 22px; }
+  .about-text { font-size: 15px; margin: 0 0 16px; }
+  .about-note { opacity: .75; }
+  .about-note a, .back { border-bottom: 1px solid currentColor; }
+  .back { display: inline-block; margin-top: 26px; font-size: 12px; cursor: pointer; }
+
+  .words { left: 50%; top: 50%; transform: translate(-50%, -46%); text-align: center; color: #fdfdfb; opacity: 0; transition: opacity 1s ease; }
+  .words img { margin: 0 auto 22px; }
+  .words.on { opacity: 1; }
+
 </style>
 </head>
 <body>
 <div class="wrap">
   <aside>
     <div><span class="logo"></span>&nbsp; <span class="name">Laurits Steen Møberg</span></div>
-    <div class="intro">
-      <!-- EDIT ME: the about text goes here -->
-      <p>[a few lines about you go here. who you are, what you play, who you work with.]</p>
-      <p><a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a><br>
-         <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br>
-         <a href="tel:+4529867765">+45 29 86 77 65</a></p>
-    </div>
+    <nav><a href="#work">work</a><a href="#about">about</a></nav>
+    <div class="intro">production, mixing and mastering.<br>
+      <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br>
+      <a href="tel:+4529867765">+45 29 86 77 65</a><br>
+      <a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a></div>
     <div class="stage" id="stage"></div>
     <div class="more" id="more" aria-live="polite"><div><div class="in">
-      <p class="ttl"></p>
-      <p class="muted artist"></p>
-      <p class="role"></p>
-      <p class="muted date"></p>
+      <p class="ttl"></p><p class="muted artist"></p><p class="role"></p><p class="muted date"></p>
       <a class="go" target="_blank" rel="noopener"></a>
     </div></div></div>
-    <button class="player" data-player><canvas></canvas><span class="lbl"></span></button>
+    <button class="player" data-player><canvas></canvas><span class="lbl"></span><span class="now" id="now"></span></button>
   </aside>
-  <main id="list"></main>
+  <main id="work">
+    <p class="label">tigeroak</p>
+    <div id="featured"></div>
+    <p class="label">other work</p>
+    <div id="list"></div>
+  </main>
 </div>
+<div id="tint"></div><div id="dot"></div>
+<section id="about"><div class="sticky">
+  <div class="words" id="words">
+    <img src="photo.jpg" alt="Laurits Steen Møberg">
+    <p class="about-text">[your text about yourself goes here. a few lines, or a paragraph. you said you'd write it, so this is just room for it.]</p>
+      <p class="about-note">available for mixing, mastering and production · <a href="mailto:laurits.moberg@gmail.com">write me</a></p>
+    <a class="back" id="back">↑ back to the work</a>
+  </div>
+</div></section>
 <script type="module">
-  import { prettyDate, loadProjects, groupProjects, el, tintFor, paint, preload, initPlayer } from "./app.js?v=7";
+  import { createPlayer, buildWork, progressOf, ease, lastTint, inkFor } from "./v/n/kit.js?v=4";
   const pl = document.querySelector(".player");
-  initPlayer(pl.querySelector("canvas"), pl);
+  const player = await createPlayer(pl.querySelector("canvas"), pl, document.getElementById("now"));
+  buildWork({ featured: document.getElementById("featured"), list: document.getElementById("list"),
+              stage: document.getElementById("stage"), more: document.getElementById("more"), player });
 
-  const list = await loadProjects();
-  preload(list);
-  const stage = document.getElementById("stage");
-  const imgs = new Map(), rows = new Map();
-  for (const p of list) { const i = el("img"); i.src = p.cover; i.alt = ""; stage.append(i); imgs.set(p, i); }
+  // the little red dot by your name lets go as you reach the end of the work,
+  // drifts out and grows into a solid red circle that breathes with the music.
+  // the page behind takes the colour of the last project you clicked.
+  const about = document.getElementById("about"), words = document.getElementById("words");
+  const dot = document.getElementById("dot"), tint = document.getElementById("tint");
+  const logo = document.querySelector("aside .logo");
+  document.getElementById("back").addEventListener("click", () => scrollTo({ top: 0, behavior: "smooth" }));
+  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const mix = (a, b, k) => a + (b - a) * k;
+  let breath = 0;
+  function state() {
+    const r = about.getBoundingClientRect();
+    const t = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
+    const pre = Math.max(0, Math.min(1, (innerHeight - r.top) / innerHeight));
+    const live = player.analyser && player.playing();
+    let bass = 0;
+    if (live) { player.analyser.getByteFrequencyData(player.freq); bass = (player.freq[2] + player.freq[3] + player.freq[4] + player.freq[5]) / (4 * 255); }
+    breath += (bass - breath) * .12;
+    const lr = logo.getBoundingClientRect();
+    return { t, pre, breath, home: { x: lr.left + lr.width / 2, y: lr.top + lr.height / 2, r: lr.width / 2 } };
+  }
+  function place(x, y, rad) {
+    dot.style.display = rad > 0 ? "block" : "none";
+    dot.style.width = dot.style.height = rad * 2 + "px";
+    dot.style.transform = `translate(${x - rad}px, ${y - rad}px)`;
+  }
+  function colour(k) {
+    const bg = lastTint?.bg || "#fdfdfb";
+    tint.style.background = bg; tint.style.opacity = k;
+    const ink = lastTint?.ink || "#111";
+    return ink;
+  }
 
-  // the last cover you hovered stays a moment, then the column empties again
-  let current = null, idle, isOpen = false;
-  async function show(p) {
-    clearTimeout(idle);
-    if (current === p) return;
-    if (current) { imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on"); }
-    current = p;
-    imgs.get(p).classList.add("show"); rows.get(p).classList.add("on");
-  }
-  function rest() {
-    clearTimeout(idle);
-    idle = setTimeout(() => {
-      if (!current || isOpen) return;
-      imgs.get(current).classList.remove("show"); rows.get(current).classList.remove("on");
-      current = null;
-    }, 2500);
-  }
+  (function frame() {
+    const { t, pre, breath, home } = state();
+    logo.style.opacity = pre > .02 ? 0 : 1;
+    const travel = ease(seg(pre, 0, 1) * .5 + seg(t, 0, .35) * .5);
+    const grow = ease(seg(t, .3, .7));
+    const W = innerWidth, H = innerHeight;
+    const big = Math.min(W, H) * .46;
+    const rad = mix(mix(home.r, Math.min(W, H) * .12, travel), big, grow) * (1 + breath * .06 * travel);
+    place(mix(home.x, W / 2, travel), mix(home.y, H / 2, travel), pre > 0 ? rad : 0);
+    colour(ease(seg(t, .15, .55)));
+    words.classList.toggle("on", t > .72);
+    requestAnimationFrame(frame);
+  })();
 
-  // clicking a title: its info unfolds under the cover
-  const more = document.getElementById("more");
-  async function open(p) {
-    isOpen = false; await show(p); isOpen = true;
-    more.querySelector(".ttl").textContent = p.title;
-    more.querySelector(".artist").textContent = p.artist || "";
-    more.querySelector(".role").textContent = p.role;
-    more.querySelector(".date").textContent = prettyDate(p.date);
-    const go = more.querySelector(".go");
-    go.href = p.link || "#"; go.hidden = !p.link;
-    go.textContent = /spotify|bandcamp|apple|youtube|tidal|soundcloud|deezer/.test(p.link || "") ? "listen" : "visit";
-    more.classList.add("open");
-    // the page only takes on the cover's colour once you click
-    const c = await tintFor(p);
-    if (isOpen && current === p && c) paint(c);
-  }
-  function close() {
-    if (!isOpen) return;
-    isOpen = false; more.classList.remove("open"); paint(null); rest();
-  }
-  addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-  addEventListener("click", e => { if (isOpen && !e.target.closest(".go, .row, [data-player]")) close(); });
-
-  const main = document.getElementById("list");
-  for (const [name, ps] of groupProjects(list)) {
-    const g = el("section", "group");
-    g.append(el("h2", null, name));
-    for (const p of ps) {
-      const b = el("button", "row");
-      b.append(el("span", "t", p.title), el("span", "a", p.artist || ""), el("span", "y", p.date.slice(0, 4)));
-      rows.set(p, b);
-      b.addEventListener("mouseenter", () => { if (!isOpen) show(p); });
-      b.addEventListener("focus", () => { if (!isOpen) show(p); });
-      b.addEventListener("mouseleave", () => { if (!isOpen) rest(); });
-      b.addEventListener("click", () => { if (isOpen && current === p) close(); else open(p); });
-      g.append(b);
-    }
-    main.append(g);
-  }
 </script>
 </body>
 </html>

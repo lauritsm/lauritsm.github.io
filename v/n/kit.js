@@ -1,9 +1,9 @@
 // shared by the three "fuller site + about page" previews in /v/n1, /v/n2, /v/n3.
-import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, paint, preload } from "../../app.js?v=7";
-setRoot("../../");
+import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, paint, preload } from "../../app.js?v=8";
+setRoot(new URL("../../", import.meta.url).href);   // works from the live page and the previews
 export { prettyDate, el };
 
-const ROOT = "../../";
+const ROOT = new URL("../../", import.meta.url).href;
 const isMusicLink = l => /spotify|bandcamp|apple|youtube|tidal|soundcloud|deezer/.test(l || "");
 
 /* ---------- player: one track at a time, and it can switch ----------
@@ -81,8 +81,8 @@ export async function createPlayer(canvas, button, label) {
 }
 
 /* ---------- the work: Tigeroak featured at the top, the rest grouped below ---------- */
-export let lastTint = null;
-export { inkFor } from "../../app.js?v=7";
+export let lastTint = null;   // {bg, ink} of the last project clicked
+export { inkFor } from "../../app.js?v=8";
 export async function buildWork({ featured, list, stage, more, player }) {
   const all = await loadProjects();
   preload(all);
@@ -116,8 +116,7 @@ export async function buildWork({ featured, list, stage, more, player }) {
     more.classList.add("open");
     player && player.switchTo(p);
     const c = await tintFor(p);
-    if (c) lastTint = c;
-    if (isOpen && current === p && c) paint(c);
+    if (isOpen && current === p && c) lastTint = paint(c, p.invert);
   }
   function close() {
     if (!isOpen) return;
@@ -133,14 +132,23 @@ export async function buildWork({ featured, list, stage, more, player }) {
     node.addEventListener("click", () => { if (isOpen && current === p) close(); else open(p); });
   };
 
-  // Tigeroak, larger, with a line each
+  const role = p => el("span", "role", p.role);
+  // Tigeroak: the newest album large with a press line, the others smaller underneath
   const band = all.filter(p => p.group === "band");
-  for (const p of band) {
-    const b = el("button", "feat");
-    const img = el("img"); img.src = p.cover; img.alt = `cover of ${p.title}`; img.loading = "lazy";
-    b.append(img, el("span", "t", p.title), el("span", "y", p.date.slice(0, 4)), el("span", "l", p.line || ""));
-    hook(b, p); featured.append(b);
-  }
+  band.forEach((p, i) => {
+    const b = el("button", i === 0 ? "feat big" : "feat");
+    const img = el("img"); img.src = p.cover; img.alt = `cover of ${p.title}`; img.loading = i ? "lazy" : "eager";
+    const txt = el("span", "txt");
+    txt.append(el("span", "t", p.title), el("span", "y", p.date.slice(0, 4)), role(p), el("span", "l", p.line || ""));
+    if (i === 0 && p.press) {
+      const q = el("span", "press");
+      q.append(el("span", "q", `“${p.press.quote}”`), el("span", "src", p.press.source));
+      txt.append(q);
+    }
+    b.append(img, txt);
+    hook(b, p);
+    (i === 0 ? featured : (featured.querySelector(".small") || featured.appendChild(el("div", "small")))).append(b);
+  });
   // the rest, grouped by what you did
   for (const [name, ps] of groupProjects(all.filter(p => p.group !== "band"))) {
     const g = el("section", "group");
@@ -149,7 +157,7 @@ export async function buildWork({ featured, list, stage, more, player }) {
       const b = el("button", "row");
       const top = el("span", "top");
       top.append(el("span", "t", p.title), el("span", "a", p.artist || ""), el("span", "y", p.date.slice(0, 4)));
-      b.append(top, el("span", "l", p.line || ""));
+      b.append(top, role(p), el("span", "l", p.line || ""));
       hook(b, p); g.append(b);
     }
     list.append(g);
