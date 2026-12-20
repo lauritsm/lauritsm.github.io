@@ -12,7 +12,7 @@
 <style>
   .wrap { display: block; padding-left: max(260px, 30%); }
   aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; }
-  .label .hint { margin-left: 10px; font-weight: 400; letter-spacing: .02em; text-transform: none; font-size: 12px; color: var(--muted); }
+  aside .hint { margin: 22px 0 0; font-size: 12px; color: var(--muted); }
 
   /* your photo: sits in the top right corner, and on the way down it moves
      into the about page, laid out like a cv, mirrored */
@@ -45,11 +45,12 @@
       <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br>
       <a href="tel:+4529867765">+45 29 86 77 65</a><br>
       <a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a></div>
+    <p class="hint">press any project to listen:)</p>
     <div class="stage" id="stage"></div>
     <button class="player" data-player><canvas></canvas><span class="lbl"></span><span class="now" id="now"></span></button>
   </aside>
   <main id="work">
-    <p class="label">tigeroak <span class="hint">press to listen</span></p>
+    <p class="label">tigeroak</p>
     <div id="featured"></div>
     <div id="list"></div>
     <section id="about">
