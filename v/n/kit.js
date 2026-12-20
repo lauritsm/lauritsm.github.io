@@ -110,7 +110,7 @@ export async function buildWork({ featured, list, stage, player }) {
   // rows, so it never crosses any text.
   const svgNS = "http://www.w3.org/2000/svg";
   const wire = document.createElementNS(svgNS, "svg"); wire.classList.add("wire");
-  const line = document.createElementNS(svgNS, "polyline");
+  const line = document.createElementNS(svgNS, "path");
   const dotEl = document.createElementNS(svgNS, "circle"); dotEl.setAttribute("r", 4.5);
   wire.append(line, dotEl);
   document.body.append(wire);
@@ -130,7 +130,10 @@ export async function buildWork({ featured, list, stage, player }) {
     for (let d = 0; d < b.height && y2 === null; d += 2)
       for (const y of [mid + d, mid - d]) if (y2 === null && y > b.top + 8 && y < b.bottom - 8 && free(y)) y2 = y;
     if (y2 === null) y2 = b.top + 14;
-    line.setAttribute("points", `${gx},${y1} ${gx},${y2} ${b.left},${y2}`);
+    // down the gutter, a soft bend, then across to the box
+    const dy = y2 - y1, sgn = Math.sign(dy) || 1;
+    const r = Math.max(0, Math.min(60, Math.abs(dy), b.left - gx - 10));
+    line.setAttribute("d", `M ${gx} ${y1} L ${gx} ${y2 - sgn * r} C ${gx} ${y2 - sgn * r * .45}, ${gx + r * .45} ${y2}, ${gx + r} ${y2} L ${b.left} ${y2}`);
     dotEl.setAttribute("cx", gx); dotEl.setAttribute("cy", y1);
   }
   const tie = () => {
