@@ -95,7 +95,9 @@ export async function buildWork({ featured, list, stage, player }) {
   const all = await loadProjects();
   preload(all);
   const imgs = new Map(), rows = new Map();
-  for (const p of all) { const i = el("img"); i.src = p.cover; i.alt = ""; stage.append(i); imgs.set(p, i); }
+  // the featured album already shows its cover, so it gets none in the left column
+  const featuredP = all.find(p => p.group === "band");
+  for (const p of all) { if (p === featuredP) continue; const i = el("img"); i.src = p.cover; i.alt = ""; stage.append(i); imgs.set(p, i); }
 
   // the info box: opens right by the project you clicked, over the list
   const box = el("div", "box"); box.hidden = true; box.setAttribute("aria-live", "polite");
@@ -111,15 +113,15 @@ export async function buildWork({ featured, list, stage, player }) {
   function show(p) {
     clearTimeout(idle);
     if (current === p) return;
-    if (current) { imgs.get(current).classList.remove("show"); rows.get(current)?.forEach(r => r.classList.remove("on")); }
+    if (current) { imgs.get(current)?.classList.remove("show"); rows.get(current)?.forEach(r => r.classList.remove("on")); }
     current = p;
-    imgs.get(p).classList.add("show"); rows.get(p)?.forEach(r => r.classList.add("on"));
+    imgs.get(p)?.classList.add("show"); rows.get(p)?.forEach(r => r.classList.add("on"));
   }
   function rest() {
     clearTimeout(idle);
     idle = setTimeout(() => {
       if (!current || isOpen) return;
-      imgs.get(current).classList.remove("show"); rows.get(current)?.forEach(r => r.classList.remove("on"));
+      imgs.get(current)?.classList.remove("show"); rows.get(current)?.forEach(r => r.classList.remove("on"));
       current = null;
     }, 2500);
   }
