@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laurits Steen Møberg · n4 circle</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../base.css?v=2">
+<link rel="stylesheet" href="../n/page.css?v=1">
+<style>
+
+  #about { height: 420vh; }
+  .sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  #lens { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 20; }
+  .words { position: absolute; z-index: 25; left: 56px; bottom: 64px; max-width: 34ch; color: #fdfdfb; opacity: 0; transform: translateY(12px); transition: opacity .9s ease, transform .9s ease; }
+  .words.on { opacity: 1; transform: none; }
+  .about-text { font-size: 15px; margin: 0 0 16px; }
+  .about-note { color: rgba(253,253,251,.7); }
+  .about-note a { color: #fdfdfb; border-bottom: 1px solid currentColor; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <div><span class="logo"></span>&nbsp; <span class="name">Laurits Steen Møberg</span></div>
+    <nav><a href="#work">work</a><a href="#about">about</a></nav>
+    <div class="intro">production, mixing and mastering.<br>
+      <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br>
+      <a href="tel:+4529867765">+45 29 86 77 65</a><br>
+      <a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a></div>
+    <div class="stage" id="stage"></div>
+    <div class="more" id="more" aria-live="polite"><div><div class="in">
+      <p class="ttl"></p><p class="muted artist"></p><p class="role"></p><p class="muted date"></p>
+      <a class="go" target="_blank" rel="noopener"></a>
+    </div></div></div>
+    <button class="player" data-player><canvas></canvas><span class="lbl"></span><span class="now" id="now"></span></button>
+  </aside>
+  <main id="work">
+    <p class="label">tigeroak</p>
+    <div id="featured"></div>
+    <p class="label">other work</p>
+    <div id="list"></div>
+  </main>
+</div>
+<section id="about"><div class="sticky">
+  <canvas id="lens"></canvas>
+  <div class="words" id="words"><p class="about-text">[your text about yourself goes here. a few lines, or a paragraph. you said you'd write it, so this is just room for it.]</p>
+      <p class="about-note">available for mixing, mastering and production · <a href="mailto:laurits.moberg@gmail.com">write me</a></p></div>
+</div></section>
+<p class="preview-note"><a href="../n1/">n1 waveform</a> · <a href="../n2/">n2 next room</a> · <a href="../n3/">n3 settle</a> · n4 circle · <a href="../../">live site</a></p>
+<script type="module">
+  import { createPlayer, buildWork, progressOf, ease, loadPhoto, coverRect } from "../n/kit.js?v=1";
+  const pl = document.querySelector(".player");
+  const player = await createPlayer(pl.querySelector("canvas"), pl, document.getElementById("now"));
+  buildWork({ featured: document.getElementById("featured"), list: document.getElementById("list"),
+              stage: document.getElementById("stage"), more: document.getElementById("more"), player });
+  const PHOTO = "../../photo.jpg";
+
+  // the little red dot next to your name has been there all along.
+  // scroll down and it lets go, drifts to the middle and grows. the red
+  // clears and it becomes a window onto your photo, breathing with the
+  // music. keep going and the window opens into the whole about page.
+  const cv = document.getElementById("lens"), g = cv.getContext("2d");
+  const about = document.getElementById("about"), words = document.getElementById("words");
+  const logo = document.querySelector("aside .logo");
+  const img = await loadPhoto(PHOTO);
+  const FACE = { x: .45, y: .4 };          // where the face sits in the photo
+  const RED = "#d7141a";
+  const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
+  const mix = (a, b, k) => a + (b - a) * k;
+  let breath = 0;
+  // where the dot starts: the logo's spot, fixed while you scroll
+  const start = () => { const r = logo.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width / 2 }; };
+
+  function frame() {
+    const dpr = devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    const r = about.getBoundingClientRect();
+    // 0 when the about section reaches the top of the screen, 1 at its end
+    const t = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
+    // a little before that, the dot already lets go of the logo
+    const pre = Math.max(0, Math.min(1, (innerHeight - r.top) / innerHeight));
+    logo.style.opacity = pre > 0.02 ? 0 : 1;
+
+    const travel = ease(seg(pre, 0, 1) * .5 + seg(t, 0, .3) * .5);
+    const reveal = ease(seg(t, .25, .45));
+    const open = ease(seg(t, .5, .85));
+    words.classList.toggle("on", t > .82);
+
+    // music makes the edge breathe, gently
+    const live = player.analyser && player.playing();
+    let bass = 0;
+    if (live) { player.analyser.getByteFrequencyData(player.freq); bass = (player.freq[2] + player.freq[3] + player.freq[4]) / (3 * 255); }
+    breath += (bass - breath) * .2;
+
+    const home = start(), cx0 = home.x, cy0 = home.y;   // follow the logo, even as the column scrolls away
+    const midR = Math.min(W, H) * .2;
+    const farR = Math.hypot(W, H) / 2 + 40;
+    const cx = mix(mix(cx0, W / 2, travel), W / 2, open);
+    const cy = mix(mix(cy0, H / 2, travel), H / 2, open);
+    const rad = mix(mix(home.r, midR, travel), farR, open) + breath * 14 * (1 - open) * travel;
+
+    if (pre <= 0) { requestAnimationFrame(frame); return; }
+    if (img) {
+      // the photo is placed so the face sits in the middle of the circle,
+      // and settles to a normal full-screen crop as the window opens
+      const base = coverRect(img, W, H);
+      const zoom = mix(1.15, 1, open);
+      const w = base.w * zoom, h = base.h * zoom;
+      const fx = mix(cx - FACE.x * w, base.x, open), fy = mix(cy - FACE.y * h, base.y, open);
+      g.save(); g.beginPath(); g.arc(cx, cy, Math.max(0, rad), 0, Math.PI * 2); g.clip();
+      g.filter = "grayscale(1)";
+      g.drawImage(img, fx, fy, w, h);
+      g.filter = "none";
+      // a soft shade at the bottom so the text reads
+      const shade = g.createLinearGradient(0, H * .5, 0, H);
+      shade.addColorStop(0, "rgba(0,0,0,0)"); shade.addColorStop(1, `rgba(0,0,0,${.45 * open})`);
+      g.fillStyle = shade; g.fillRect(0, 0, W, H);
+      // red on top, clearing away
+      g.fillStyle = RED; g.globalAlpha = 1 - reveal; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
+      g.restore();
+    }
+    // a thin red ring stays around the window until it opens
+    if (open < 1 && travel > 0) {
+      g.strokeStyle = RED; g.lineWidth = 1.2; g.globalAlpha = reveal * (1 - open);
+      g.beginPath(); g.arc(cx, cy, rad + 6 + breath * 4, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+
+</script>
+</body>
+</html>
