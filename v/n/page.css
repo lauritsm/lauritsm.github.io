@@ -92,8 +92,7 @@ main { padding: 36px 56px 100px 0; }
 .mock .fr { left: 42px; top: 48px; z-index: 3; background: #ddd; }
 .mock .vinyl { position: absolute; z-index: 2; left: 118px; top: 52px; width: 158px; height: 158px; border-radius: 50%;
   background:
-    conic-gradient(from 30deg, rgba(255,255,255,.0) 0deg, rgba(255,255,255,.28) 25deg, rgba(255,255,255,0) 60deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,.22) 210deg, rgba(255,255,255,0) 245deg),
-    repeating-radial-gradient(circle, rgba(0,0,0,.08) 0 .6px, transparent .6px 2.4px),
+    conic-gradient(from 30deg, rgba(255,255,255,.0) 0deg, rgba(255,255,255,.12) 25deg, rgba(255,255,255,0) 60deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,.09) 210deg, rgba(255,255,255,0) 245deg),
     radial-gradient(circle, var(--vinyl) 0 60%, color-mix(in srgb, var(--vinyl), #000 18%) 100%);
   box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 .mock .vlabel { position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; transform: translate(-50%, -50%); border-radius: 50%; background-size: cover; background-position: center; }
