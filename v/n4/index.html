@@ -113,9 +113,10 @@
       // the photo is placed so the face sits in the middle of the circle,
       // and settles to a normal full-screen crop as the window opens
       const base = coverRect(img, W, H);
-      const zoom = mix(1.15, 1, open);
-      const w = base.w * zoom, h = base.h * zoom;
-      const fx = mix(cx - FACE.x * w, base.x, open), fy = mix(cy - FACE.y * h, base.y, open);
+      // in the small window the whole head fits inside the circle
+      const sw = Math.max(rad * 2 * 1.9, 1), sh = sw * img.height / img.width;
+      const w = mix(sw, base.w, open), h = mix(sh, base.h, open);
+      const fx = mix(cx - FACE.x * sw, base.x, open), fy = mix(cy - FACE.y * sh, base.y, open);
       g.save(); g.beginPath(); g.arc(cx, cy, Math.max(0, rad), 0, Math.PI * 2); g.clip();
       g.filter = "grayscale(1)";
       g.drawImage(img, fx, fy, w, h);
