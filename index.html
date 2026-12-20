@@ -36,7 +36,9 @@
   .cv { display: flex; justify-content: flex-end; height: 100%; }
   .cv h3 { font: 700 13px/1.3 Helvetica, Arial, sans-serif; text-transform: uppercase; margin: 0 0 2px; color: var(--ink); }
   .cv p { margin: 0; }
-  .cv-right { text-align: right; display: flex; flex-direction: column; gap: 34px; max-width: 40ch; }
+  .cv-right { text-align: right; display: flex; flex-direction: column; gap: 28px; max-width: 56ch; }
+  .cv .about-text p { max-width: none; margin: 0 0 10px; }
+  .cv .about-text b { font-weight: 700; }
   .cv .soft { color: var(--muted); }
   @media (max-width: 760px) {
     html { scroll-snap-type: none; }
@@ -71,7 +73,12 @@
       <div class="cv">
         <div class="cv-right">
           <div><h3>Laurits Steen Møberg</h3><p>Producer, mixing and mastering engineer</p></div>
-          <div><h3>About me</h3><p>[your text about yourself goes here. a few lines, or a paragraph. you said you'd write it, so this is just room for it.]</p></div>
+          <div><h3>About me</h3><div class="about-text">
+            <p><b>Laurits Steen Møberg</b> is a Danish composer, guitarist, producer and songwriter, best known as a member of the band Tigeroak. His work moves between contemporary jazz, alternative soul and electronic music, combining acoustic instrumentation with experimental sound design and an intuitive approach to songwriting and production.</p>
+            <p>As a central part of Tigeroak, Laurits explores the space between composed music and improvisation, bringing together intimate songwriting, intricate arrangements and spontaneous interplay. The band has released two studio albums, including Everything Once (2026), and has performed across Europe and beyond.</p>
+            <p>Alongside his work with Tigeroak, Laurits develops music through collaborations and independent projects. In 2026, he spent half a year in Berlin, gaining experience working in different recording studios and further developing his approach to recording and sound production.</p>
+            <p>With a background spanning composition, performance and production, Laurits brings a broad musical perspective to his work.</p>
+          </div></div>
           <div><h3>What I do</h3><p>Production<br>Mixing<br>Mastering<br>Songwriting<br>Sound design</p></div>
           <p class="soft">available for mixing, mastering and production</p>
         </div>
