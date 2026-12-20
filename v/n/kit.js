@@ -78,7 +78,7 @@ export async function createPlayer(canvas, button, label, opts = {}) {
       g.lineWidth = 1; g.beginPath();
       g.lineWidth = Math.max(1, Math.min(2, H / 60)); g.lineJoin = g.lineCap = "round";
       // smooth: fewer points, eased from frame to frame, drawn as one soft curve
-      const N = 72;
+      const N = 40;
       if (!sm) sm = new Float32Array(N);
       let target = null;
       if (P.analyser && !audio.paused && when()) {
@@ -90,7 +90,8 @@ export async function createPlayer(canvas, button, label, opts = {}) {
         const gain = Math.min(14, 0.9 / Math.max(level, 0.01));
         target = i => Math.max(-1, Math.min(1, avg[i] * gain));
       } else level *= 0.9;
-      for (let i = 0; i < N; i++) sm[i] += ((target ? target(i) : 0) - sm[i]) * 0.18;
+      for (let i = 0; i < N; i++) sm[i] += ((target ? target(i) : 0) - sm[i]) * 0.1;
+      for (let pass = 0; pass < 2; pass++) for (let i = 1; i < N - 1; i++) sm[i] = (sm[i - 1] + 2 * sm[i] + sm[i + 1]) / 4;   // soften neighbours
       const pt = i => [(i / (N - 1)) * W, H / 2 + sm[i] * Math.sin(Math.PI * i / (N - 1)) * (H / 2) * 0.92];
       let [x0, y0] = pt(0); g.moveTo(x0, y0);
       for (let i = 1; i < N - 1; i++) { const [x, y] = pt(i), [nx, ny] = pt(i + 1); g.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2); }
