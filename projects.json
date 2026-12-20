@@ -86,10 +86,9 @@
     "line": "Debut album from my solo project lyd-lau.",
     "track": "music/tracks/the-words-around-me.mp3",
     "trackName": "Vi lever",
-    "invert": true,
     "rgb": [
-      110,
-      147,
+      70,
+      160,
       184
     ]
   },
