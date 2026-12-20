@@ -57,10 +57,10 @@ main { padding: 36px 56px 100px 0; }
 .group { margin-bottom: 40px; }
 .group h2 { font: 700 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; transition: color 1s ease; }
 .row { display: block; width: 100%; text-align: left; padding: 6px 0; }
-.row .top { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; }
-.row .a, .row .y, .row .l { color: var(--muted); transition: color 1s ease; }
+.row .top { display: grid; grid-template-columns: 1fr 1fr 70px 40px; gap: 24px; }
+.row .a, .row .k, .row .y, .row .l { color: var(--muted); transition: color 1s ease; }
 .row .l { display: block; font-size: 12px; }
-.row:hover .t, .row.on .t, .row:hover .a, .row.on .a { color: var(--accent); }
+.row:hover .t, .row.on .t, .row:hover .a, .row.on .a, .row:hover .k, .row.on .k { color: var(--accent); }
 .row:focus, .feat:focus { outline: none; }
 
 /* about */

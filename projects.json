@@ -36,7 +36,8 @@
     "label": "Playground Music",
     "tracks": 12,
     "bg": "hsl(234 48% 92%)",
-    "ink": "hsl(224 40% 40%)"
+    "ink": "hsl(224 40% 40%)",
+    "type": "album"
   },
   {
     "title": "Wanderless",
@@ -53,7 +54,8 @@
       46
     ],
     "bg": "hsl(102 38% 21%)",
-    "ink": "hsl(80 45% 78%)"
+    "ink": "hsl(80 45% 78%)",
+    "type": "EP"
   },
   {
     "title": "Watercolor world",
@@ -64,7 +66,8 @@
     "cover": "https://i.scdn.co/image/ab67616d0000b273b133459684e95d177d6aa0a0",
     "group": "production",
     "line": "Single by Selma.",
-    "track": "music/tracks/watercolor-world.mp3"
+    "track": "music/tracks/watercolor-world.mp3",
+    "type": "single"
   },
   {
     "title": "Stay close",
@@ -81,13 +84,14 @@
     ],
     "line": "Tigeroak EP, recorded in Aarhus.",
     "track": "music/tracks/stay-close.mp3",
-    "trackName": "Call"
+    "trackName": "Call",
+    "type": "EP"
   },
   {
     "title": "The words around me",
     "artist": "lyd-lau",
     "date": "2023-10-06",
-    "role": "my own project",
+    "role": "solo ambient project",
     "link": "https://open.spotify.com/album/2i37EaRIXeFHMbwQmEJUIu",
     "cover": "https://i.scdn.co/image/ab67616d0000b2732f2b3b74a4a6ab664aaaa1a3",
     "group": "solo",
@@ -98,7 +102,8 @@
       70,
       160,
       184
-    ]
+    ],
+    "type": "album"
   },
   {
     "title": "Living and living",
@@ -116,6 +121,7 @@
     "line": "Tigeroak's debut album, on April Records.",
     "track": "music/tracks/living-and-living.mp3",
     "trackName": "Living and Living",
-    "label": "April Records"
+    "label": "April Records",
+    "type": "album"
   }
 ]

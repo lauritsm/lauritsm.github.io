@@ -266,7 +266,7 @@ export async function buildWork({ featured, list, stage, player }) {
     $(".b-facts").textContent = [prettyDate(p.date), p.label, p.tracks ? `${p.tracks} tracks` : null].filter(Boolean).join(" · ");
     $(".b-play").hidden = !p.track;
     const go = $(".b-go");
-    go.href = p.link || "#"; go.hidden = !p.link; go.textContent = isMusicLink(p.link) ? "listen to all of it ↗" : "visit ↗";
+    go.href = p.link || "#"; go.hidden = !p.link; go.textContent = isMusicLink(p.link) ? "listen ↗" : "visit ↗";
     box.classList.remove("in"); box.hidden = false; place(node);
     if (player) { await player.switchTo(p); if (p.track || !player.trackOnly) player.play(); }
     const c = await tintFor(p);
@@ -312,7 +312,7 @@ export async function buildWork({ featured, list, stage, player }) {
   const row = p => {
     const b = el("button", "row");
     const top = el("span", "top");
-    top.append(el("span", "t", p.title), el("span", "a", p.artist || ""), el("span", "y", p.date.slice(0, 4)));
+    top.append(el("span", "t", p.title), el("span", "a", p.artist || ""), el("span", "k", p.type || ""), el("span", "y", p.date.slice(0, 4)));
     b.append(top, el("span", "l", p.line || ""));
     hook(b, p); return b;
   };
@@ -334,7 +334,7 @@ export async function buildWork({ featured, list, stage, player }) {
       b.classList.add("has-mock");
     } else { img = el("img"); img.src = p.cover; img.alt = `cover of ${p.title}`; }
     const txt = el("span", "txt");
-    txt.append(el("span", "t", p.title), el("span", "y", p.date.slice(0, 4)), el("span", "l", p.line || ""));
+    txt.append(el("span", "t", p.title), el("span", "y", [p.type, p.date.slice(0, 4)].filter(Boolean).join(" · ")), el("span", "l", p.line || ""));
     if (p.press) {
       const q = el("span", "press");
       q.append(el("span", "q", `“${p.press.quote}”`), el("span", "src", p.press.source));
