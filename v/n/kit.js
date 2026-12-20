@@ -125,6 +125,8 @@ export async function buildWork({ featured, list, stage, player }) {
     const blocks = [...textBits()].map(n => n.getBoundingClientRect())
       .filter(r => r.width && r.right > gx && r.left < b.left && r.bottom > b.top && r.top < b.bottom);
     const free = y => blocks.every(r => y < r.top - 4 || y > r.bottom + 4);
+    const allText = [...textBits()].map(n => n.getBoundingClientRect()).filter(q => q.width);
+    const hits = (x, y) => allText.some(q => x > q.left - 3 && x < q.right + 3 && y > q.top - 3 && y < q.bottom + 3);
     // the empty strip between the left column and the list
     const inkRight = n => { const rg = document.createRange(); rg.selectNodeContents(n); return rg.getBoundingClientRect().right; };
     const L = Math.max(0, ...[...document.querySelectorAll("aside > *:not(.player)")].map(n => n.matches(".stage") ? n.getBoundingClientRect().right : inkRight(n))) + 18;
@@ -135,17 +137,36 @@ export async function buildWork({ featured, list, stage, player }) {
       if (free(y)) { if (run && y - run[1] <= 2) run[1] = y; else runs.push(run = [y, y]); }
     }
     if (!shape) {
-      shape = { pick: Math.random(), r: 20 + Math.random() * 80, waves: 1 + Math.floor(Math.random() * 3),
-                amp: .3 + Math.random() * .7, loop: Math.random() < .45 ? .2 + Math.random() * .6 : -1,
-                loopR: .25 + Math.random() * .2, hw: 1 + Math.floor(Math.random() * 4), phase: Math.random() * 6.28, born: performance.now() };
+      shape = { pick: Math.random(), r: 20 + Math.random() * 80, waves: 1 + Math.floor(Math.random() * 2),
+                amp: .35 + Math.random() * .45, loop: -1,   // no loops: clearly curvy, not wild
+               
+                loopR: .25 + Math.random() * .2, xt: Math.random(), hw: 1 + Math.floor(Math.random() * 4), phase: Math.random() * 6.28, born: performance.now() };
     }
-    const gap = runs.length ? runs[Math.floor(shape.pick * runs.length)] : [b.top + 14, b.top + 14];
+    let gap = runs.length ? runs[Math.floor(shape.pick * runs.length)] : [b.top + 14, b.top + 14];
+    // join the box at its nearest edge: the top or bottom when the project is above
+    // or below it (if a gap runs right along that edge), otherwise the left side
+    let edge = "left", xEnd = b.left, edgeY = 0;
+    if (y1 < b.top || y1 > b.bottom) {
+      const top = y1 < b.top, xt = b.left + 24 + shape.xt * Math.max(0, b.width - 48);
+      const ey = top ? b.top : b.bottom;
+      const freeX = y => allText.every(q => q.right < gx - 2 || q.left > xt + 3 || y < q.top - 4 || y > q.bottom + 4);
+      const near = []; let rn = null;
+      for (let i = 2; i <= 70; i += 2) {
+        const y = top ? ey - i : ey + i;
+        if (freeX(y)) { if (rn && Math.abs(y - rn[1]) <= 2) rn[1] = y; else near.push(rn = [y, y]); }
+        else if (near.length) break;
+      }
+      if (near.length) {
+        const g = near[0].slice().sort((a, b) => a - b), yg = (g[0] + g[1]) / 2;
+        let clear = true;
+        for (let y = Math.min(yg, ey) + 2; y < Math.max(yg, ey) - 1; y += 2) if (hits(xt, y)) clear = false;
+        if (clear) { edge = top ? "top" : "bottom"; gap = g; xEnd = xt; edgeY = ey; }
+      }
+    }
     const y2 = (gap[0] + gap[1]) / 2, gapAmp = Math.max(0, Math.min(6, (gap[1] - gap[0]) / 2 - 3));
     const dy = y2 - y1, sgn = Math.sign(dy) || 1;
     // the bend must not touch any text either: shrink it until it is clear
-    const allText = [...textBits()].map(n => n.getBoundingClientRect()).filter(q => q.width);
-    const hits = (x, y) => allText.some(q => x > q.left - 3 && x < q.right + 3 && y > q.top - 3 && y < q.bottom + 3);
-    let r = Math.max(0, Math.min(shape.r, Math.abs(dy) * .7, b.left - gx - 10));
+    let r = Math.max(0, Math.min(shape.r, Math.abs(dy) * .7, xEnd - gx - 30));
     const bendHits = rr => { for (let i = 1; i <= 16; i++) { const a = i / 16 * Math.PI / 2; if (hits(gx + rr * (1 - Math.cos(a)), y2 - sgn * rr + sgn * rr * Math.sin(a))) return true; } return false; };
     while (r > 3 && bendHits(r)) r *= .8;
     const ym = y2 - sgn * r;
@@ -169,18 +190,19 @@ export async function buildWork({ featured, list, stage, player }) {
       pts.push([gx + r * (1 - Math.cos(a)), ym + sgn * r * Math.sin(a)]);
     }
     // 3. along the gap to the box, with a small wave that stays inside the gap
-    const x0 = gx + r, span = Math.max(1, b.left - x0), m = Math.max(4, Math.ceil(span / 4));
+    const r2 = edge === "left" ? 0 : Math.min(14, Math.abs(edgeY - y2));
+    const x0 = gx + r, span = Math.max(1, xEnd - r2 - x0), m = Math.max(4, Math.ceil(span / 4));
     for (let i = 1; i <= m; i++) {
       const s = i / m;
       pts.push([x0 + span * s, y2 + gapAmp * Math.sin(2 * Math.PI * shape.hw * s + shape.phase) * Math.sin(Math.PI * s)]);
     }
+    // 4. for the top or bottom edge: a small turn into the box
+    if (edge !== "left") {
+      const sg = Math.sign(edgeY - y2) || 1;
+      for (let i = 1; i <= 8; i++) { const a = i / 8 * Math.PI / 2; pts.push([xEnd - r2 + r2 * Math.sin(a), y2 + sg * r2 * (1 - Math.cos(a))]); }
+      pts.push([xEnd, edgeY]);
+    }
     line.setAttribute("d", "M " + pts.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L "));
-    // draws itself from the box to the dot
-    const len = line.getTotalLength(), q = Math.min(1, (performance.now() - shape.born) / 1300);
-    const eq = 1 - (1 - q) ** 3;
-    line.style.strokeDasharray = `${len} ${len}`;
-    line.style.strokeDashoffset = -len * (1 - eq);
-    dotEl.style.opacity = q > .92 ? 1 : 0;
     dotEl.setAttribute("cx", gx); dotEl.setAttribute("cy", y1);
   }
   const tie = () => {
