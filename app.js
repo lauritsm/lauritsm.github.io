@@ -90,9 +90,10 @@ export function coloursFor(bg, invert) {
   if (!invert) return { bg, ink: c.ink, muted: c.muted };
   return { bg: c.ink, ink: bg, muted: bg.replace(")", " / .72)") };
 }
-export function paint(bg, invert) {
+export function paint(bg, invert, fixed) {
   const st = document.body.style;
-  const c = bg && coloursFor(bg, invert);
+  // fixed = {bg, ink} chosen by hand in projects.json
+  const c = fixed ? { bg: fixed.bg, ink: fixed.ink, muted: fixed.ink.replace(")", " / .72)") } : bg && coloursFor(bg, invert);
   if (!c) { st.backgroundColor = ""; for (const v of ["--ink", "--muted", "--accent"]) st.removeProperty(v); return null; }
   st.backgroundColor = c.bg;
   st.setProperty("--ink", c.ink); st.setProperty("--muted", c.muted); st.setProperty("--accent", c.ink);

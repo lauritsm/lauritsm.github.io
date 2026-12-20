@@ -49,7 +49,9 @@
       60,
       78,
       46
-    ]
+    ],
+    "bg": "hsl(102 38% 21%)",
+    "ink": "hsl(80 45% 78%)"
   },
   {
     "title": "Watercolor world",

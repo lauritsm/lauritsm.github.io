@@ -1,5 +1,5 @@
 // shared by the three "fuller site + about page" previews in /v/n1, /v/n2, /v/n3.
-import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, paint, preload } from "../../app.js?v=9";
+import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, paint, preload } from "../../app.js?v=10";
 setRoot(new URL("../../", import.meta.url).href);   // works from the live page and the previews
 export { prettyDate, el };
 
@@ -90,7 +90,7 @@ export async function createPlayer(canvas, button, label) {
 
 /* ---------- the work: Tigeroak featured at the top, the rest grouped below ---------- */
 export let lastTint = null;   // {bg, ink} of the last project clicked
-export { inkFor } from "../../app.js?v=9";
+export { inkFor } from "../../app.js?v=10";
 export async function buildWork({ featured, list, stage, player }) {
   const all = await loadProjects();
   preload(all);
@@ -262,7 +262,7 @@ export async function buildWork({ featured, list, stage, player }) {
     const c = await tintFor(p);
     if (!(isOpen && current === p)) return;
     if (c) {
-      lastTint = paint(c, p.invert);
+      lastTint = paint(c, p.invert, p.bg && p.ink ? { bg: p.bg, ink: p.ink } : null);
       // the box is the page reversed: text colour as background, page colour as text
       box.style.background = lastTint.ink;
       box.style.setProperty("--ink", lastTint.bg); box.style.setProperty("--accent", lastTint.bg);
