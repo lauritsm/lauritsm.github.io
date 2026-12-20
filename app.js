@@ -53,7 +53,7 @@ function toHsl([r, g, b]) {
 function pageColour(rgb) {
   const [h, sat] = toHsl(rgb);
   if (sat < 0.06) return "hsl(30 4% 22%)";               // black and white covers: a deep warm charcoal
-  return `hsl(${Math.round(h)} ${Math.round(Math.min(95, 60 + sat * 60))}% 38%)`;
+  return `hsl(${Math.round(h)} ${Math.round(Math.min(68, 45 + sat * 30))}% 36%)`;   // calm: similar strength for every cover
 }
 // text colours for a page colour: the opposite hue on the colour wheel,
 // as vivid as possible while still readable
@@ -71,7 +71,7 @@ export function inkFor(bg) {
   const L = lum(hslToRgb(h, s, l));
   const grey = s < .1;
   const th = grey ? 4 : (h + 180) % 360;          // grey pages get the site's red family
-  const ts = grey ? .85 : .9;
+  const ts = grey ? .7 : .62;
   // start from the most vivid version of the opposite colour and only move
   // lighter or darker as far as needed to read (contrast 3:1 or more)
   let tl = .5, best = null;

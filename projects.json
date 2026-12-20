@@ -40,7 +40,12 @@
     "link": "https://open.spotify.com/album/0J2R1Yp0UC31RFRZ1vRrzQ",
     "cover": "https://i.scdn.co/image/ab67616d0000b27346937d81b41b4867a9f0dacd",
     "group": "mastering",
-    "line": "Jazz and funk EP from vibraphonist Jeppe Hauberg."
+    "line": "Jazz and funk EP from vibraphonist Jeppe Hauberg.",
+    "rgb": [
+      113,
+      96,
+      80
+    ]
   },
   {
     "title": "Watercolor world",
@@ -81,7 +86,12 @@
     "line": "Debut album from my solo project lyd-lau.",
     "track": "music/tracks/the-words-around-me.mp3",
     "trackName": "Vi lever",
-    "invert": true
+    "invert": true,
+    "rgb": [
+      110,
+      147,
+      184
+    ]
   },
   {
     "title": "Living and living",

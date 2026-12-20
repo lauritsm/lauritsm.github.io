@@ -1,5 +1,5 @@
 // shared by the three "fuller site + about page" previews in /v/n1, /v/n2, /v/n3.
-import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, paint, preload } from "../../app.js?v=8";
+import { setRoot, prettyDate, loadProjects, groupProjects, el, tintFor, paint, preload } from "../../app.js?v=9";
 setRoot(new URL("../../", import.meta.url).href);   // works from the live page and the previews
 export { prettyDate, el };
 
@@ -90,7 +90,7 @@ export async function createPlayer(canvas, button, label) {
 
 /* ---------- the work: Tigeroak featured at the top, the rest grouped below ---------- */
 export let lastTint = null;   // {bg, ink} of the last project clicked
-export { inkFor } from "../../app.js?v=8";
+export { inkFor } from "../../app.js?v=9";
 export async function buildWork({ featured, list, stage, player }) {
   const all = await loadProjects();
   preload(all);
@@ -100,23 +100,13 @@ export async function buildWork({ featured, list, stage, player }) {
   // the info box: opens right by the project you clicked, over the list
   const box = el("div", "box"); box.hidden = true; box.setAttribute("aria-live", "polite");
   box.innerHTML = `<p class="b-ttl"></p><p class="b-artist"></p><p class="b-role"></p><p class="b-facts"></p>
-    <div class="b-play"><button class="b-btn" type="button"></button><canvas></canvas></div>
+    <div class="b-play"><canvas></canvas></div>
     <a class="b-go" target="_blank" rel="noopener"></a>`;
   document.body.append(box);
   const $ = s => box.querySelector(s);
-  const btn = $(".b-btn");
   let current = null, idle, isOpen = false;
   const mine = () => player && current && current.track && player.audio.src.endsWith(current.track);
   player && player.wave($("canvas"), box, mine);
-  btn.addEventListener("click", () => {
-    if (!player) return;
-    if (!mine()) player.switchTo(current);
-    if (player.audio.paused || !mine()) player.play(); else player.pause();
-  });
-  (function sync() {
-    if (isOpen && current) btn.textContent = (player && mine() && !player.audio.paused) ? "pause" : "play";
-    requestAnimationFrame(sync);
-  })();
 
   function show(p) {
     clearTimeout(idle);
@@ -133,14 +123,20 @@ export async function buildWork({ featured, list, stage, player }) {
       current = null;
     }, 2500);
   }
+  // every box lands somewhere random around where "The words around me" opens
+  const anchorP = all.find(p => /words around me/i.test(p.title));
   function place(node) {
-    const r = node.getBoundingClientRect();
-    const w = Math.min(340, innerWidth - 32);
-    let left = r.left + (node.classList.contains("row") ? Math.min(r.width * .45, r.width - w) : r.width * .5);
-    left = Math.max(16, Math.min(left, innerWidth - w - 16));
+    const a = (anchorP && rows.get(anchorP)?.[0]) || node;
+    const r = a.getBoundingClientRect();
+    const w = Math.min(320, innerWidth - 32);
     box.style.width = w + "px";
-    box.style.left = left + scrollX + "px";
-    box.style.top = r.bottom + scrollY + 6 + "px";
+    const h = box.offsetHeight || 200;
+    const rnd = s => (Math.random() * 2 - 1) * s;
+    let left = r.left + r.width * .45 + rnd(260);
+    let top = r.bottom + 6 + rnd(170);
+    left = Math.max(16, Math.min(left, innerWidth - w - 16));
+    top = Math.max(16, Math.min(top, innerHeight - h - 16));
+    box.style.left = left + "px"; box.style.top = top + "px";
   }
   async function open(p, node) {
     isOpen = false; show(p); isOpen = true;
@@ -151,18 +147,21 @@ export async function buildWork({ featured, list, stage, player }) {
     $(".b-play").hidden = !p.track;
     const go = $(".b-go");
     go.href = p.link || "#"; go.hidden = !p.link; go.textContent = isMusicLink(p.link) ? "listen to all of it ↗" : "visit ↗";
-    box.hidden = false; place(node);
-    player && player.switchTo(p);
+    box.classList.remove("in"); box.hidden = false; place(node);
+    if (player) { await player.switchTo(p); player.play(); }
     const c = await tintFor(p);
-    if (isOpen && current === p && c) { lastTint = paint(c, p.invert); box.style.background = lastTint.bg; }
+    if (!(isOpen && current === p)) return;
+    if (c) { lastTint = paint(c, p.invert); box.style.background = lastTint.bg; }
+    box.offsetWidth; box.classList.add("in");     // fades in together with the page colour
   }
   function close() {
     if (!isOpen) return;
-    isOpen = false; box.hidden = true; box.style.background = ""; paint(null); rest();
+    isOpen = false; box.hidden = true; box.classList.remove("in"); box.style.background = ""; paint(null); rest();
   }
   addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   addEventListener("click", e => { if (isOpen && !e.target.closest(".box, .row, .feat, [data-player]")) close(); });
   addEventListener("resize", () => { if (isOpen) close(); });
+  addEventListener("scroll", () => { if (isOpen && scrollY > innerHeight * .6) close(); }, { passive: true });
   const hook = (node, p) => {
     if (!rows.has(p)) rows.set(p, []);
     rows.get(p).push(node);

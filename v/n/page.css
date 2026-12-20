@@ -30,7 +30,7 @@ main { padding: 36px 56px 100px 0; }
 .feat { text-align: left; display: grid; align-content: start; }
 .feat img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 .feat .txt { display: flex; flex-direction: column; gap: 3px; }
-.feat .t { font-weight: 700; }
+.feat .t { font-weight: 400; }
 .feat .y, .feat .l { color: var(--muted); transition: color 1s ease; }
 .feat .l { font-size: 12px; }
 .feat:hover .t, .feat.on .t { color: var(--accent); }
@@ -41,23 +41,22 @@ main { padding: 36px 56px 100px 0; }
 .press .src { display: block; margin-top: 5px; font-size: 11px; color: var(--muted); transition: color 1s ease; }
 
 /* the info box */
-.box { position: absolute; z-index: 30; padding: 18px 20px 16px; background: #fdfdfb; border: 1px solid var(--ink, #111); color: var(--ink, #111); }
+.box { position: fixed; z-index: 30; opacity: 0; transition: opacity 1s ease, background-color 1s ease, border-color 1s ease, color 1s ease; padding: 18px 20px 16px; background: #fdfdfb; border: 1px solid var(--ink, #111); color: var(--ink, #111); }
 .box[hidden] { display: none; }
+.box.in { opacity: 1; }
 .box p { margin: 0; }
 .b-ttl { font-weight: 700; font-size: 17px; }
 .b-artist, .b-facts { color: var(--muted); }
 .b-role { margin: 10px 0 8px !important; font-size: 11px; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; color: var(--accent); }
 .b-play { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .b-play[hidden] { display: none; }
-.b-play canvas { flex: 1; height: 26px; display: block; }
-.b-btn { color: var(--accent); border-bottom: 1px solid currentColor; padding: 0; min-width: 38px; text-align: left; }
+.b-play canvas { flex: 1; width: 100%; height: 26px; display: block; }
 .b-go { display: inline-block; margin-top: 12px; color: var(--accent); border-bottom: 1px solid currentColor; font-size: 12px; }
 
 /* other work */
 .group { margin-bottom: 40px; }
 .group h2 { font: 700 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 12px; transition: color 1s ease; }
 .row { display: block; width: 100%; text-align: left; padding: 6px 0; }
-.row .t { font-weight: 700; }
 .row .top { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; }
 .row .a, .row .y, .row .l { color: var(--muted); transition: color 1s ease; }
 .row .l { display: block; font-size: 12px; }
