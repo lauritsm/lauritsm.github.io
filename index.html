@@ -15,8 +15,8 @@
   aside .hint { margin: 22px 0 0; font-size: 12px; color: var(--muted); }
 
   aside .me { width: 124px; height: 158px; object-fit: cover; filter: grayscale(1); display: block; margin-bottom: 24px; }
-  .mute { display: inline-flex; vertical-align: -3px; margin-left: 6px; padding: 2px; color: var(--ink); cursor: pointer; }
-  .mute svg { width: 15px; height: 15px; }
+  .mute { display: inline-flex; vertical-align: -6px; margin-left: 8px; padding: 2px; color: var(--ink); cursor: pointer; }
+  .mute svg { width: 22px; height: 22px; }
   .mute .off { display: none; }
   .mute[aria-pressed="true"] .on { display: none; }
   .mute[aria-pressed="true"] .off { display: inline; }
@@ -84,7 +84,7 @@
   </main>
 </div>
 <script type="module">
-  import { createPlayer, buildWork } from "./v/n/kit.js?v=24";
+  import { createPlayer, buildWork } from "./v/n/kit.js?v=25";
   import { loadProjects } from "./app.js?v=10";
   // the waveform lives big in the middle of the about page
   const big = document.getElementById("bigwave");

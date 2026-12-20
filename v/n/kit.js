@@ -67,7 +67,7 @@ export async function createPlayer(canvas, button, label, opts = {}) {
   // P.wave(canvas, colourFrom, when) draws another one, e.g. in the info box.
   P.wave = (canvas, colourFrom, when = () => true) => {
     const g = canvas.getContext("2d"), dpr = devicePixelRatio || 1;
-    let W = 0, H = 0, level = 0;
+    let W = 0, H = 0, level = 0, sm = null;
     (function draw() {
       if (canvas.clientWidth !== W || canvas.clientHeight !== H) {
         W = canvas.clientWidth; H = canvas.clientHeight;
@@ -76,18 +76,25 @@ export async function createPlayer(canvas, button, label, opts = {}) {
       g.clearRect(0, 0, W, H);
       g.strokeStyle = getComputedStyle(colourFrom).getPropertyValue("--accent").trim() || "#d7141a";
       g.lineWidth = 1; g.beginPath();
+      g.lineWidth = Math.max(1, Math.min(2, H / 60)); g.lineJoin = g.lineCap = "round";
+      // smooth: fewer points, eased from frame to frame, drawn as one soft curve
+      const N = 72;
+      if (!sm) sm = new Float32Array(N);
+      let target = null;
       if (P.analyser && !audio.paused && when()) {
         P.analyser.getByteTimeDomainData(P.data);
+        const per = Math.floor(P.data.length / N), avg = new Float32Array(N);
         let peak = 0;
-        for (const v of P.data) peak = Math.max(peak, Math.abs(v - 128) / 128);
+        for (let i = 0; i < N; i++) { let s = 0; for (let j = 0; j < per; j++) s += P.data[i * per + j] - 128; avg[i] = s / per / 128; peak = Math.max(peak, Math.abs(avg[i])); }
         level += (peak - level) * 0.08;
         const gain = Math.min(14, 0.9 / Math.max(level, 0.01));
-        P.data.forEach((v, i) => {
-          const x = (i / (P.data.length - 1)) * W;
-          const y = H / 2 + Math.max(-1, Math.min(1, ((v - 128) / 128) * gain)) * (H / 2) * 0.95;
-          i ? g.lineTo(x, y) : g.moveTo(x, y);
-        });
-      } else { g.moveTo(0, H / 2); g.lineTo(W, H / 2); level *= 0.9; }
+        target = i => Math.max(-1, Math.min(1, avg[i] * gain));
+      } else level *= 0.9;
+      for (let i = 0; i < N; i++) sm[i] += ((target ? target(i) : 0) - sm[i]) * 0.18;
+      const pt = i => [(i / (N - 1)) * W, H / 2 + sm[i] * Math.sin(Math.PI * i / (N - 1)) * (H / 2) * 0.92];
+      let [x0, y0] = pt(0); g.moveTo(x0, y0);
+      for (let i = 1; i < N - 1; i++) { const [x, y] = pt(i), [nx, ny] = pt(i + 1); g.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2); }
+      const [xl, yl] = pt(N - 1); g.lineTo(xl, yl);
       g.stroke();
       requestAnimationFrame(draw);
     })();
