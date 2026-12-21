@@ -122,4 +122,6 @@ body.filtered .feat .txt .a { display: inline; color: var(--muted); }
 body.filtered .feat.big .t { font-size: inherit; line-height: inherit; }
 body.filtered .row, body.filtered .feat { cursor: default; }
 body.filtered .hdot { display: none !important; }
-body.filtered .row:hover .t, body.filtered .row:hover .a, body.filtered .feat:hover .t { color: inherit; }
+body.filtered .row .t, body.filtered .row:hover .t, body.filtered .row.on .t, body.filtered .feat .t, body.filtered .feat:hover .t, body.filtered .feat.on .t { color: var(--ink, #111) !important; }
+body.filtered .row .a, body.filtered .row:hover .a, body.filtered .row.on .a, body.filtered .feat .a, body.filtered .row .y, body.filtered .feat .y { color: var(--muted) !important; }
+body.filtered .wire, body.filtered .box { display: none !important; }
