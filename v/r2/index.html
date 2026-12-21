@@ -170,16 +170,9 @@
     return b;
   });
   buttons[0].classList.add("on");
-  // inside a category there is no info box: pressing a project only plays its song
-  let playing = null;
-  for (const n of items) n.addEventListener("click", async e => {
-    if (!document.body.classList.contains("filtered")) return;
-    e.stopImmediatePropagation();
-    const p = byTitle.get(titleOf(n));
-    if (playing === p) { player.pause(); playing = null; return; }
-    playing = p; await player.switchTo(p); if (p && p.track) player.play();
-  }, true);
-  bar.addEventListener("click", () => { if (playing) { player.pause(); playing = null; } });
+  // inside a category pressing a project does nothing: no info box, no music
+  for (const n of items) n.addEventListener("click", e => { if (document.body.classList.contains("filtered")) e.stopImmediatePropagation(); }, true);
+  bar.addEventListener("click", () => player.pause());
 </script>
 </body>
 </html>
