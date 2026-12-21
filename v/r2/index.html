@@ -51,8 +51,8 @@
     .cv { justify-content: flex-start; }
     .cv-right { text-align: left; }
   }
-  /* everything happens at once, no fades or slides */
-  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  /* the filters switch at once; the info box keeps its smooth fade */
+  .filters button { transition: none !important; }
   [hidden] { display: none !important; }
 </style>
 <link rel="stylesheet" href="../r/mobile.css?v=1">
