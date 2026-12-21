@@ -9,7 +9,7 @@
 <meta name="description" content="Laurits Steen Møberg: production, mixing and mastering.">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../base.css?v=2">
-<link rel="stylesheet" href="../n/page.css?v=21">
+<link rel="stylesheet" href="../n/page.css?v=22">
 <style>
   .wrap { display: block; padding-left: max(260px, 30%); }
   aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; will-change: transform; }
@@ -111,7 +111,7 @@
 </div>
 <p class="preview-note"><a href="../r1/">r1 polished</a> · <b>r2 filters</b> · <a href="../r3/">r3 cover wall</a> · <a href="../../">live site</a></p>
 <script type="module">
-  import { createPlayer, buildWork } from "../n/kit.js?v=30";
+  import { createPlayer, buildWork } from "../n/kit.js?v=31";
   // the waveform lives big in the middle of the about page
   const big = document.getElementById("bigwave");
   const player = await createPlayer(big, document.getElementById("about"), null, { autoplay: false });
@@ -162,6 +162,7 @@
     b.addEventListener("click", () => {
       work.close();
       buttons.forEach(x => x.classList.toggle("on", x === b));
+      document.body.classList.toggle("filtered", !!re);
       for (const n of items) n.hidden = !!re && !re.test(roleOf.get(titleOf(n)) || "");
       for (const [head, body] of blocks) { const empty = ![...body.querySelectorAll(".feat, .row")].some(n => !n.hidden); head.hidden = empty; body.hidden = empty; }
     });

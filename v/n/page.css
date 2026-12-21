@@ -111,3 +111,12 @@ main { padding: 36px 56px 100px 0; }
 .b-tracks { margin: 10px 0 4px; padding: 0 0 0 1.6em; font-size: 12px; line-height: 1.5; columns: 2; column-gap: 22px; max-width: 360px; }
 .b-tracks li { break-inside: avoid; padding-left: 2px; }
 .b-tracks li::marker { color: var(--muted); font-size: 11px; }
+.feat .txt .a { display: none; }
+/* inside a filter: one plain list, title / artist / year, no covers or details */
+body.filtered #work > .label, body.filtered .group h2, body.filtered .row .l, body.filtered .row .rc,
+body.filtered .feat .mock, body.filtered .feat > img, body.filtered .feat .l, body.filtered .feat .press, body.filtered .stage { display: none !important; }
+body.filtered #featured, body.filtered .group { margin: 0 !important; padding: 0 !important; }
+body.filtered .feat.big { display: block; margin: 0; padding: 6px 0; width: 100%; }
+body.filtered .feat .txt { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; }
+body.filtered .feat .txt .a { display: inline; color: var(--muted); }
+body.filtered .feat.big .t { font-size: inherit; line-height: inherit; }

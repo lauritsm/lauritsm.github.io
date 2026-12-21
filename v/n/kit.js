@@ -354,7 +354,7 @@ export async function buildWork({ featured, list, stage, player, covers = false 
       b.classList.add("has-mock");
     } else { img = el("img"); img.src = p.cover; img.alt = `cover of ${p.title}`; }
     const txt = el("span", "txt");
-    txt.append(el("span", "t", p.title), el("span", "y", p.date.slice(0, 4)), el("span", "l", p.line || ""));
+    txt.append(el("span", "t", p.title), el("span", "a", p.artist || ""), el("span", "y", p.date.slice(0, 4)), el("span", "l", p.line || ""));
     if (p.press) {
       const q = el("span", "press");
       q.append(el("span", "q", `“${p.press.quote}”`), el("span", "src", p.press.source));
