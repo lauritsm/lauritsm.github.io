@@ -101,7 +101,7 @@
             <p>As a central part of Tigeroak, Laurits explores the space between composed music and improvisation, bringing together intimate songwriting, intricate arrangements and spontaneous interplay. The band has released two studio albums, including Everything Once (2026), and has performed across Europe and beyond.</p>
             <p>Alongside his work with Tigeroak, Laurits develops music through collaborations and independent projects. In 2026, he spent half a year in Berlin, gaining experience working in different recording studios and further developing his approach to recording and sound production.</p>
             <p>With a background spanning composition, performance and production, Laurits brings a broad musical perspective to his work.</p>
-            <p class="write"><a href="mailto:laurits.moberg@gmail.com">write me</a> if you would like to work together ! :)</p>
+            <p class="write">write me if you would like to work together ! :)</p>
           </div></div>
         </div>
       </div>
@@ -150,7 +150,8 @@
   // every kind of work its role includes.
   const bar = document.getElementById("filters");
   const projects = await fetch("./projects.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
-  const roleOf = new Map(projects.map(p => [p.title, (p.role || "").toLowerCase()]));
+  const roleOf = new Map(projects.map(p => [p.title, ((p.role || "") + " " + (p.kinds || "")).toLowerCase()]));
+  const byTitle = new Map(projects.map(p => [p.title, p]));
   const kinds = [["all", null], ["mixing", /mix/], ["master", /master/], ["production", /produc/]];
   const items = [...document.querySelectorAll("#featured .feat, #featured .row, #list .row")];
   const titleOf = n => (n.querySelector(".t")?.textContent || "").trim();
@@ -167,6 +168,16 @@
     return b;
   });
   buttons[0].classList.add("on");
+  // inside a category there is no info box: pressing a project only plays its song
+  let playing = null;
+  for (const n of items) n.addEventListener("click", async e => {
+    if (!document.body.classList.contains("filtered")) return;
+    e.stopImmediatePropagation();
+    const p = byTitle.get(titleOf(n));
+    if (playing === p) { player.pause(); playing = null; return; }
+    playing = p; await player.switchTo(p); if (p && p.track) player.play();
+  }, true);
+  bar.addEventListener("click", () => { if (playing) { player.pause(); playing = null; } });
 </script>
 </body>
 </html>
