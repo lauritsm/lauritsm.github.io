@@ -119,7 +119,7 @@ export async function buildWork({ featured, list, stage, player, covers = false 
 
   // the info box: opens right by the project you clicked, over the list
   const box = el("div", "box"); box.hidden = true; box.setAttribute("aria-live", "polite");
-  box.innerHTML = `<p class="b-ttl"></p><p class="b-artist"></p><p class="b-role"></p><p class="b-facts"></p>
+  box.innerHTML = `<p class="b-ttl"></p><p class="b-artist"></p><p class="b-role"></p><p class="b-facts"></p><ol class="b-tracks"></ol>
     <div class="b-play"><canvas></canvas></div>
     <a class="b-go" target="_blank" rel="noopener"></a>`;
   document.body.append(box);
@@ -272,6 +272,7 @@ export async function buildWork({ featured, list, stage, player, covers = false 
     $(".b-artist").textContent = p.artist || "";
     $(".b-role").textContent = p.role;
     $(".b-facts").textContent = [p.type, prettyDate(p.date), p.label, p.tracks ? `${p.tracks} tracks` : null].filter(Boolean).join(" · ");
+    const ol = $(".b-tracks"); ol.replaceChildren(...(p.tracklist || []).map(t => el("li", "", t))); ol.hidden = !(p.tracklist || []).length;
     $(".b-play").hidden = !p.track;
     const go = $(".b-go");
     go.href = p.link || "#"; go.hidden = !p.link; go.textContent = isMusicLink(p.link) ? "listen ↗" : "visit ↗";

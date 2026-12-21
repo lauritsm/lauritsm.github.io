@@ -108,3 +108,6 @@ main { padding: 36px 56px 100px 0; }
 .gtext { margin: 0 0 18px; max-width: 52ch; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .row, .feat { transition: opacity 1.6s ease; }
 .row.dim, .feat.dim { opacity: .3; }
+.b-tracks { margin: 10px 0 4px; padding: 0 0 0 1.6em; font-size: 12px; line-height: 1.5; columns: 2; column-gap: 22px; max-width: 360px; }
+.b-tracks li { break-inside: avoid; padding-left: 2px; }
+.b-tracks li::marker { color: var(--muted); font-size: 11px; }

@@ -9,7 +9,7 @@
 <meta name="description" content="Laurits Steen Møberg: production, mixing and mastering.">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../base.css?v=2">
-<link rel="stylesheet" href="../n/page.css?v=20">
+<link rel="stylesheet" href="../n/page.css?v=21">
 <style>
   .wrap { display: block; padding-left: max(260px, 30%); }
   aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; will-change: transform; }
@@ -51,6 +51,9 @@
     .cv { justify-content: flex-start; }
     .cv-right { text-align: left; }
   }
+  /* everything happens at once, no fades or slides */
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  [hidden] { display: none !important; }
 </style>
 <link rel="stylesheet" href="../r/mobile.css?v=1">
 <style>
@@ -85,8 +88,7 @@
   <main>
     <section id="work" class="page">
       <nav class="filters" id="filters" aria-label="kinds of work"></nav>
-      <p class="ftext" id="ftext"></p>
-      <p class="label">tigeroak</p>
+        <p class="label">tigeroak</p>
       <div id="featured"></div>
       <div id="list"></div>
       <a class="next" href="#about">about ↓</a>
@@ -109,7 +111,7 @@
 </div>
 <p class="preview-note"><a href="../r1/">r1 polished</a> · <b>r2 filters</b> · <a href="../r3/">r3 cover wall</a> · <a href="../../">live site</a></p>
 <script type="module">
-  import { createPlayer, buildWork } from "../n/kit.js?v=29";
+  import { createPlayer, buildWork } from "../n/kit.js?v=30";
   // the waveform lives big in the middle of the about page
   const big = document.getElementById("bigwave");
   const player = await createPlayer(big, document.getElementById("about"), null, { autoplay: false });
@@ -146,24 +148,26 @@
   // browsers only start sound after a click or key press; try again on the first one
   for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, () => { if (onAbout && player.audio.paused) want(); }, true);
 
-  // the filter bar
-  const bar = document.getElementById("filters"), ftext = document.getElementById("ftext");
-  const site = await fetch("../../site.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).catch(() => ({}));
-  const label = document.querySelector("#work > .label");
-  // wrap each block so it can fold away: tigeroak (label + featured), then each group
-  const wrapIn = nodes => { const w = document.createElement("div"); w.className = "fold-all"; const i = document.createElement("div"); nodes[0].before(w); w.append(i); nodes.forEach(n => i.append(n)); return w; };
-  const blocks = [["tigeroak", wrapIn([label, document.getElementById("featured")])]];
-  document.querySelectorAll("#list .group").forEach(g => blocks.push([g.querySelector("h2").textContent, wrapIn([g])]));
-  const mk = (name) => { const b = document.createElement("button"); b.type = "button"; b.textContent = name; bar.append(b); return b; };
-  const all = mk("all"); all.classList.add("on");
-  const buttons = [[all, null], ...blocks.map(([n]) => [mk(n), n])];
-  for (const [b, n] of buttons) b.addEventListener("click", () => {
-    work.close();
-    buttons.forEach(([x]) => x.classList.toggle("on", x === b));
-    blocks.forEach(([m, w]) => w.classList.toggle("gone", !!n && m !== n));
-    const t = n ? ((site.groups || {})[n] || `[a few lines about your ${n} work go here. send me the text and I'll put it in.]`) : "";
-    ftext.textContent = t;
+  // the filter bar: all, mixing, master, production. a project shows under
+  // every kind of work its role includes.
+  const bar = document.getElementById("filters");
+  const projects = await fetch("../../projects.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+  const roleOf = new Map(projects.map(p => [p.title, (p.role || "").toLowerCase()]));
+  const kinds = [["all", null], ["mixing", /mix/], ["master", /master/], ["production", /produc/]];
+  const items = [...document.querySelectorAll("#featured .feat, #featured .row, #list .row")];
+  const titleOf = n => (n.querySelector(".t")?.textContent || "").trim();
+  const blocks = [[document.querySelector("#work > .label"), document.getElementById("featured")], ...[...document.querySelectorAll("#list .group")].map(g => [g, g])];
+  const buttons = kinds.map(([name, re]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = name; bar.append(b);
+    b.addEventListener("click", () => {
+      work.close();
+      buttons.forEach(x => x.classList.toggle("on", x === b));
+      for (const n of items) n.hidden = !!re && !re.test(roleOf.get(titleOf(n)) || "");
+      for (const [head, body] of blocks) { const empty = ![...body.querySelectorAll(".feat, .row")].some(n => !n.hidden); head.hidden = empty; body.hidden = empty; }
+    });
+    return b;
   });
+  buttons[0].classList.add("on");
 </script>
 </body>
 </html>

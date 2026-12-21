@@ -37,7 +37,21 @@
     "tracks": 12,
     "bg": "hsl(234 48% 92%)",
     "ink": "hsl(224 40% 40%)",
-    "type": "album"
+    "type": "album",
+    "tracklist": [
+      "Everything once",
+      "Supernova",
+      "Du kan flyve",
+      "Not far behind",
+      "Birthday card",
+      "Isn't it a funny thing (feat. Oilly Wallace)",
+      "By myself (feat. David Miilmann)",
+      "Okay",
+      "My brother (feat. Rezwan Taha)",
+      "Ever since",
+      "You felt the rain",
+      "Time will help (feat. Teis Ortved)"
+    ]
   },
   {
     "title": "Wanderless",
@@ -55,7 +69,15 @@
     ],
     "bg": "hsl(102 38% 21%)",
     "ink": "hsl(80 45% 78%)",
-    "type": "EP"
+    "type": "EP",
+    "tracklist": [
+      "Downtown Express",
+      "Detour",
+      "May",
+      "Skyburst",
+      "Wistful"
+    ],
+    "tracks": 5
   },
   {
     "title": "Watercolor world",
@@ -67,7 +89,11 @@
     "group": "production",
     "line": "Single by Selma.",
     "track": "music/tracks/watercolor-world.mp3",
-    "type": "single"
+    "type": "single",
+    "tracklist": [
+      "watercolor world"
+    ],
+    "tracks": 1
   },
   {
     "title": "Stay close",
@@ -85,7 +111,17 @@
     "line": "Tigeroak EP, recorded in Aarhus.",
     "track": "music/tracks/stay-close.mp3",
     "trackName": "Call",
-    "type": "EP"
+    "type": "EP",
+    "tracklist": [
+      "Intro/second home",
+      "Call",
+      "Stay Close",
+      "Alone a Lot",
+      "Your name is the sun",
+      "Absent Angel",
+      "Luna"
+    ],
+    "tracks": 7
   },
   {
     "title": "The words around me",
@@ -103,7 +139,20 @@
       160,
       184
     ],
-    "type": "album"
+    "type": "album",
+    "tracklist": [
+      "Marcus Alle",
+      "Eftertanke",
+      "Morgener på Jorden",
+      "Vi Lever",
+      "Toget",
+      "Mellem Sovende og Vågen",
+      "Atmosfære",
+      "Skov",
+      "Mira",
+      "Samlede Digte"
+    ],
+    "tracks": 10
   },
   {
     "title": "Living and living",
@@ -122,6 +171,18 @@
     "track": "music/tracks/living-and-living.mp3",
     "trackName": "Living and Living",
     "label": "April Records",
-    "type": "album"
+    "type": "album",
+    "tracklist": [
+      "Living and Living",
+      "Listening for Noises",
+      "Morning Vitamin",
+      "People",
+      "Reflection",
+      "Place of Possibility",
+      "I Remember",
+      "Eyes Finding Eyes",
+      "Deep In the Forest Pt. II"
+    ],
+    "tracks": 9
   }
 ]

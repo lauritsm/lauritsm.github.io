@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laurits Steen Møberg</title>
 <meta name="description" content="Laurits Steen Møberg: production, mixing and mastering.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="base.css?v=2">
-<link rel="stylesheet" href="v/n/page.css?v=20">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./base.css?v=2">
+<link rel="stylesheet" href="./v/n/page.css?v=21">
 <style>
   .wrap { display: block; padding-left: max(260px, 30%); }
   aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; will-change: transform; }
@@ -50,12 +50,31 @@
     .cv { justify-content: flex-start; }
     .cv-right { text-align: left; }
   }
+  /* everything happens at once, no fades or slides */
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  [hidden] { display: none !important; }
+</style>
+<link rel="stylesheet" href="./v/r/mobile.css?v=1">
+<style>
+  /* r2: the kinds of work as a quiet filter bar at the top of the list.
+     picking one keeps only that kind and shows its text */
+  .filters { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 34px; }
+  .filters button { font: 700 11px/1 Helvetica, Arial, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 4px 0; border-bottom: 1px solid transparent; transition: color .6s ease, border-color .6s ease; }
+  .filters button:hover { color: var(--ink); }
+  .filters button.on { color: var(--accent); border-bottom-color: currentColor; }
+  .fold-all { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 1.2s cubic-bezier(.35,0,.15,1), opacity 1s ease, margin 1.2s ease; }
+  .fold-all > * { overflow: hidden; min-height: 0; }
+  .fold-all.gone { grid-template-rows: 0fr; opacity: 0; margin: 0 !important; }
+  .ftext { margin: -18px 0 30px; max-width: 52ch; color: var(--muted); font-size: 13px; line-height: 1.5; min-height: 1px; transition: opacity 1s ease; }
+  .row.dim, .feat.dim { opacity: 1 !important; }   /* the filter hides instead of fading */
+  .gfold { display: none !important; }
+  .gh { pointer-events: none; text-decoration: none !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <aside>
-    <img class="me" src="photo.jpg" alt="Laurits Steen Møberg">
+    <img class="me" src="./photo.jpg" alt="Laurits Steen Møberg">
     <div><span class="logo"></span>&nbsp; <span class="name">Laurits Steen Møberg</span></div>
     <nav><a href="#work">work</a><a href="#about">about</a></nav>
     <div class="intro">
@@ -67,7 +86,8 @@
   </aside>
   <main>
     <section id="work" class="page">
-      <p class="label">tigeroak</p>
+      <nav class="filters" id="filters" aria-label="kinds of work"></nav>
+        <p class="label">tigeroak</p>
       <div id="featured"></div>
       <div id="list"></div>
       <a class="next" href="#about">about ↓</a>
@@ -89,7 +109,7 @@
   </main>
 </div>
 <script type="module">
-  import { createPlayer, buildWork } from "./v/n/kit.js?v=28";
+  import { createPlayer, buildWork } from "./v/n/kit.js?v=30";
   // the waveform lives big in the middle of the about page
   const big = document.getElementById("bigwave");
   const player = await createPlayer(big, document.getElementById("about"), null, { autoplay: false });
@@ -125,6 +145,27 @@
   })();
   // browsers only start sound after a click or key press; try again on the first one
   for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, () => { if (onAbout && player.audio.paused) want(); }, true);
+
+  // the filter bar: all, mixing, master, production. a project shows under
+  // every kind of work its role includes.
+  const bar = document.getElementById("filters");
+  const projects = await fetch("./projects.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+  const roleOf = new Map(projects.map(p => [p.title, (p.role || "").toLowerCase()]));
+  const kinds = [["all", null], ["mixing", /mix/], ["master", /master/], ["production", /produc/]];
+  const items = [...document.querySelectorAll("#featured .feat, #featured .row, #list .row")];
+  const titleOf = n => (n.querySelector(".t")?.textContent || "").trim();
+  const blocks = [[document.querySelector("#work > .label"), document.getElementById("featured")], ...[...document.querySelectorAll("#list .group")].map(g => [g, g])];
+  const buttons = kinds.map(([name, re]) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = name; bar.append(b);
+    b.addEventListener("click", () => {
+      work.close();
+      buttons.forEach(x => x.classList.toggle("on", x === b));
+      for (const n of items) n.hidden = !!re && !re.test(roleOf.get(titleOf(n)) || "");
+      for (const [head, body] of blocks) { const empty = ![...body.querySelectorAll(".feat, .row")].some(n => !n.hidden); head.hidden = empty; body.hidden = empty; }
+    });
+    return b;
+  });
+  buttons[0].classList.add("on");
 </script>
 </body>
 </html>
