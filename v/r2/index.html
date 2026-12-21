@@ -15,7 +15,7 @@
   aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; will-change: transform; }
   aside .hint { margin: 22px 0 0; font-size: 12px; color: var(--muted); }
 
-  aside .me { width: 124px; height: 158px; object-fit: cover; filter: grayscale(1); display: block; margin-bottom: 24px; }
+  aside .me { width: 124px; height: 158px; object-fit: cover; object-position: 50% 30%; filter: grayscale(1); display: block; margin-bottom: 24px; }
   .mute { display: inline-flex; vertical-align: -5px; margin-left: 6px; padding: 2px; color: var(--ink); cursor: pointer; }
   .mute svg { width: 20px; height: 20px; }
   .mute .off { display: none; }
@@ -75,7 +75,7 @@
 <body>
 <div class="wrap">
   <aside>
-    <img class="me" src="../../photo.jpg" alt="Laurits Steen Møberg">
+    <img class="me" src="../../photo.jpg?v=2" alt="Laurits Steen Møberg">
     <div><span class="logo"></span>&nbsp; <span class="name">Laurits Steen Møberg</span></div>
     <nav><a href="#work">work</a><a href="#about">about</a></nav>
     <div class="intro">
