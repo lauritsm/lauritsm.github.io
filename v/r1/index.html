@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laurits Steen Møberg · r1 polished</title>
+<meta name="description" content="Laurits Steen Møberg: production, mixing and mastering.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../base.css?v=2">
+<link rel="stylesheet" href="../n/page.css?v=20">
+<style>
+  .wrap { display: block; padding-left: max(260px, 30%); }
+  aside { position: fixed; left: 0; top: 0; width: max(260px, 30%); z-index: 10; will-change: transform; }
+  aside .hint { margin: 22px 0 0; font-size: 12px; color: var(--muted); }
+
+  aside .me { width: 124px; height: 158px; object-fit: cover; filter: grayscale(1); display: block; margin-bottom: 24px; }
+  .mute { display: inline-flex; vertical-align: -5px; margin-left: 6px; padding: 2px; color: var(--ink); cursor: pointer; }
+  .mute svg { width: 20px; height: 20px; }
+  .mute .off { display: none; }
+  .mute[aria-pressed="true"] .on { display: none; }
+  .mute[aria-pressed="true"] .off { display: inline; }
+
+  /* two pages: work and about, each snaps cleanly into place */
+  html { scroll-snap-type: y mandatory; }
+  main { padding: 0 56px 0 0; }
+  .page { scroll-snap-align: start; box-sizing: border-box; }
+  #work { min-height: 100vh; padding: 36px 0 56px; position: relative; }
+  .next { display: inline-block; margin-top: 40px; font-size: 12px; color: var(--muted); border-bottom: 1px solid currentColor; }
+  #about { height: 100vh; padding: 36px 0; position: relative; }
+  #bigwave { position: absolute; left: calc(50vw - max(260px, 30vw)); bottom: 56px; transform: translateX(-50%); width: 14vw; height: 56px; display: block; pointer-events: none; }
+
+  nav a.here { color: var(--ink); }
+  body.about-page { background-color: #1f3d9c; color: #f4f1e8; --ink: #f4f1e8; --muted: rgba(244, 241, 232, .68); --accent: #f4f1e8; }
+
+  .cv { display: flex; justify-content: flex-end; align-items: center; height: 100%; }
+  .cv h3 { font: 700 13px/1.3 Helvetica, Arial, sans-serif; text-transform: uppercase; margin: 0 0 2px; color: var(--ink); }
+  .cv p { margin: 0; }
+  .cv-right { text-align: justify; display: flex; flex-direction: column; gap: 28px; max-width: 78ch; width: 100%; }
+  .cv .about-text p { max-width: none; margin: 0 0 10px; }
+  .cv .about-text { text-transform: lowercase; }
+  .cv-right { position: relative; top: -1.5cm; }
+  .cv .about-text .write { margin-top: 22px; }
+  .cv .about-text a { border-bottom: 1px solid currentColor; }
+  .cv .about-text b { font-weight: 700; }
+  .cv .soft { color: var(--muted); }
+  @media (max-width: 760px) {
+    html { scroll-snap-type: none; }
+    #about { height: auto; }
+    .cv { justify-content: flex-start; }
+    .cv-right { text-align: left; }
+  }
+</style>
+<link rel="stylesheet" href="../r/mobile.css?v=1">
+<style>
+  /* r1: same site, tidied: years and artists line up in fixed columns, a
+     focus ring for keyboard users, arrow keys walk through the projects */
+  .row .top { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 44px !important; }
+  .row .y { text-align: right; font-variant-numeric: tabular-nums; }
+  .row:focus-visible .t, .feat:focus-visible .t { text-decoration: underline; text-underline-offset: 4px; }
+  .keys { margin-top: 6px; font-size: 11px; color: var(--muted); }
+  @media (max-width: 760px) { .keys { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside>
+    <img class="me" src="../../photo.jpg" alt="Laurits Steen Møberg">
+    <div><span class="logo"></span>&nbsp; <span class="name">Laurits Steen Møberg</span></div>
+    <nav><a href="#work">work</a><a href="#about">about</a></nav>
+    <div class="intro">
+      <a href="mailto:laurits.moberg@gmail.com">laurits.moberg@gmail.com</a><br>
+      <a href="tel:+4529867765">+45 29 86 77 65</a><br>
+      <a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a></div>
+    <p class="hint">press any project to listen:)<button class="mute" type="button" aria-pressed="false" aria-label="mute all sound" title="mute all sound"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z" fill="currentColor"/><path class="on" d="M11 5.5c.9.7 1.3 1.6 1.3 2.5s-.4 1.8-1.3 2.5M12.8 3.8c1.4 1.1 2.1 2.6 2.1 4.2s-.7 3.1-2.1 4.2"/><path class="off" d="M11 5.8l4 4.4M15 5.8l-4 4.4"/></svg></button></p>
+    <p class="keys">↑ ↓ to move between projects</p>
+    <div class="stage" id="stage"></div>
+  </aside>
+  <main>
+    <section id="work" class="page">
+      <p class="label">tigeroak</p>
+      <div id="featured"></div>
+      <div id="list"></div>
+      <a class="next" href="#about">about ↓</a>
+    </section>
+    <section id="about" class="page">
+      <canvas id="bigwave" data-player aria-hidden="true"></canvas>
+      <div class="cv">
+        <div class="cv-right">
+          <div><div class="about-text">
+            <p><b>Laurits Steen Møberg</b> is a Danish composer, guitarist, producer and songwriter, best known as a member of the band Tigeroak. His work moves between contemporary jazz, alternative soul and electronic music, combining acoustic instrumentation with experimental sound design and an intuitive approach to songwriting and production.</p>
+            <p>As a central part of Tigeroak, Laurits explores the space between composed music and improvisation, bringing together intimate songwriting, intricate arrangements and spontaneous interplay. The band has released two studio albums, including Everything Once (2026), and has performed across Europe and beyond.</p>
+            <p>Alongside his work with Tigeroak, Laurits develops music through collaborations and independent projects. In 2026, he spent half a year in Berlin, gaining experience working in different recording studios and further developing his approach to recording and sound production.</p>
+            <p>With a background spanning composition, performance and production, Laurits brings a broad musical perspective to his work.</p>
+            <p class="write"><a href="mailto:laurits.moberg@gmail.com">write me</a> if you would like to work together ! :)</p>
+          </div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<p class="preview-note"><b>r1 polished</b> · <a href="../r2/">r2 filters</a> · <a href="../r3/">r3 cover wall</a> · <a href="../../">live site</a></p>
+<script type="module">
+  import { createPlayer, buildWork } from "../n/kit.js?v=29";
+  // the waveform lives big in the middle of the about page
+  const big = document.getElementById("bigwave");
+  const player = await createPlayer(big, document.getElementById("about"), null, { autoplay: false });
+  const work = await buildWork({ featured: document.getElementById("featured"), list: document.getElementById("list"),
+              stage: document.getElementById("stage"), player });
+
+  // mute everything
+  const mute = document.querySelector(".mute");
+  mute.addEventListener("click", () => {
+    const m = mute.getAttribute("aria-pressed") !== "true";
+    mute.setAttribute("aria-pressed", m); player.audio.muted = m;
+  });
+
+  // page two: background music, slightly different colours, the open project closes
+  const about = document.getElementById("about"), links = document.querySelectorAll("nav a");
+  let onAbout = false;
+  const want = () => { if (onAbout && !player.audio.muted) player.background(); };
+  new IntersectionObserver(([e]) => {
+    onAbout = e.intersectionRatio > .55;
+    document.body.classList.toggle("about-page", onAbout);
+    links.forEach(a => a.classList.toggle("here", a.getAttribute("href") === (onAbout ? "#about" : "#work")));
+    if (onAbout) { work.close(); want(); }
+    else if (player.isBackground()) player.pause();
+  }, { threshold: [0, .55, 1] }).observe(about);
+  // the left column follows the scroll down to line up with the about text
+  const aside = document.querySelector("aside"), text = document.querySelector(".cv-right");
+  (function follow() {
+    const a = about.getBoundingClientRect();
+    const k = Math.max(0, Math.min(1, 1 - a.top / innerHeight));
+    const target = Math.max(0, text.getBoundingClientRect().top - a.top - 36);
+    aside.style.transform = innerWidth > 760 ? `translateY(${k * target}px)` : "";
+    requestAnimationFrame(follow);
+  })();
+  // browsers only start sound after a click or key press; try again on the first one
+  for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, () => { if (onAbout && player.audio.paused) want(); }, true);
+
+  // arrow keys: walk through the projects and open each one
+  addEventListener("keydown", e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const items = [...document.querySelectorAll("#work .feat, #work .row")];
+    const now = items.indexOf(document.activeElement);
+    const next = items[Math.max(0, Math.min(items.length - 1, now + (e.key === "ArrowDown" ? 1 : -1)))];
+    if (!next) return;
+    e.preventDefault(); next.focus({ preventScroll: false }); next.scrollIntoView({ block: "nearest", behavior: "smooth" }); next.click();
+  });
+</script>
+</body>
+</html>

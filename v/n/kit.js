@@ -109,7 +109,7 @@ export async function createPlayer(canvas, button, label, opts = {}) {
 /* ---------- the work: Tigeroak featured at the top, the rest grouped below ---------- */
 export let lastTint = null;   // {bg, ink} of the last project clicked
 export { inkFor } from "../../app.js?v=10";
-export async function buildWork({ featured, list, stage, player }) {
+export async function buildWork({ featured, list, stage, player, covers = false }) {
   const all = await loadProjects();
   preload(all);
   const imgs = new Map(), rows = new Map();
@@ -329,6 +329,7 @@ export async function buildWork({ featured, list, stage, player }) {
   };
   const row = p => {
     const b = el("button", "row");
+    if (covers) { const c = el("img", "rc"); c.src = p.cover; c.alt = `cover of ${p.title}`; c.loading = "lazy"; b.append(c); }
     const top = el("span", "top");
     top.append(el("span", "t", p.title), el("span", "a", p.artist || ""), el("span", "y", p.date.slice(0, 4)));
     b.append(top, el("span", "l", p.line || ""));

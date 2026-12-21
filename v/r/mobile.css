@@ -1,0 +1,27 @@
+/* phones: one column, photo and contact on top, info box as a sheet from the bottom */
+@media (max-width: 760px) {
+  html { scroll-snap-type: none !important; }
+  .wrap { padding-left: 0 !important; }
+  aside { position: static !important; width: auto !important; height: auto !important; transform: none !important;
+    padding: 24px 20px 4px !important; display: grid !important; grid-template-columns: 88px 1fr; gap: 0 16px; align-items: start; }
+  aside .me { grid-row: 1 / span 4; width: 88px !important; height: 112px !important; margin: 0 !important; }
+  aside nav { margin-top: 6px; }
+  aside .intro { margin-top: 10px !important; }
+  aside .hint { grid-column: 1 / -1; margin-top: 16px !important; }
+  aside .stage { display: none !important; }
+  main { padding: 0 20px !important; }
+  #work { min-height: 0 !important; padding: 24px 0 40px !important; }
+  .row .top { grid-template-columns: 1fr auto !important; gap: 2px 16px !important; }
+  .row .t { grid-column: 1; } .row .y { grid-column: 2; grid-row: 1; } .row .a { grid-column: 1 / -1; grid-row: 2; }
+  .feat.big.has-mock { grid-template-columns: 1fr !important; gap: 14px !important; }
+  .mock { display: flex !important; gap: 12px; width: 100% !important; height: auto !important; }
+  .mock img { position: static !important; width: 100% !important; height: auto !important; aspect-ratio: 1; flex: 1; }
+  .mock .bk { display: none; }
+  .feat.picked .mock .bk { display: block; }
+  .box { left: 0 !important; right: 0 !important; top: auto !important; bottom: 0 !important; width: auto !important; border: 0 !important; padding: 22px 20px 30px !important; }
+  .wire, .hdot { display: none !important; }
+  #about { height: auto !important; padding: 56px 0 120px !important; }
+  #about { display: flex; flex-direction: column; }
+  #bigwave { order: 2; position: static !important; transform: none !important; width: 60% !important; margin: 40px auto 0; }
+  .cv-right { top: 0 !important; }
+}
