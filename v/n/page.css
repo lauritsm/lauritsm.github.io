@@ -98,3 +98,13 @@ main { padding: 36px 56px 100px 0; }
 .hdot { position: fixed; z-index: 29; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--ink, #111); pointer-events: none; display: none; }
 .row, .feat { cursor: pointer; }
 @media (max-width: 1200px) { .feat.big.has-mock { grid-template-columns: 1fr; } .feat.picked .mock { width: 100%; max-width: 616px; } }
+
+/* pressable headings: underline on hover, a slow dreamy unfold, the rest fades back */
+.gh { cursor: pointer; display: inline-block; text-decoration: underline transparent; text-underline-offset: 4px; transition: text-decoration-color .4s ease, color 1s ease; }
+.gh:hover, .gh:focus-visible, .gh.open { text-decoration-color: currentColor; outline: none; }
+.gfold { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 1.6s cubic-bezier(.35,0,.15,1), opacity 1.8s ease; }
+.gfold.open { grid-template-rows: 1fr; opacity: 1; }
+.gfold > div { overflow: hidden; }
+.gtext { margin: 0 0 18px; max-width: 52ch; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.row, .feat { transition: opacity 1.6s ease; }
+.row.dim, .feat.dim { opacity: .3; }

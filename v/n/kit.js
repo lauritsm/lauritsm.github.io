@@ -362,11 +362,36 @@ export async function buildWork({ featured, list, stage, player }) {
     hook(b, p); featured.append(b);
   });
   // the rest, grouped by what you did
+  const groups = [];
   for (const [name, ps] of groupProjects(all.filter(p => p.group !== "band"))) {
     const g = el("section", "group");
-    g.append(el("h2", null, name));
+    const h = el("h2", null, name);
+    g.append(h);
     for (const p of ps) g.append(row(p));
     list.append(g);
+    groups.push([name, h, g]);
+  }
+  // the headings can be pressed: a short text about that kind of work unfolds
+  // slowly under it, and everything else fades back a little
+  const site = await fetch(`${ROOT}site.json?t=${Date.now()}`, { cache: "no-store" }).then(r => r.json()).catch(() => ({}));
+  const texts = site.groups || {};
+  const label = featured.previousElementSibling?.matches(".label") ? featured.previousElementSibling : null;
+  if (label) groups.unshift(["tigeroak", label, featured]);
+  let active = null;
+  for (const [name, h, g] of groups) {
+    h.classList.add("gh"); h.tabIndex = 0; h.setAttribute("role", "button"); h.setAttribute("aria-expanded", "false");
+    const fold = el("div", "gfold"), inner = el("div"), txt = el("p", "gtext", texts[name] || `[a few lines about your ${name} work go here. send me the text and I'll put it in.]`);
+    inner.append(txt); fold.append(inner); h.after(fold);
+    const toggle = () => {
+      const on = active !== h;
+      if (active) { active.classList.remove("open"); active.setAttribute("aria-expanded", "false"); active.nextElementSibling.classList.remove("open"); }
+      active = on ? h : null;
+      if (on) { h.classList.add("open"); h.setAttribute("aria-expanded", "true"); fold.classList.add("open"); }
+      const keep = on ? g : null;
+      document.querySelectorAll(".row, .feat").forEach(n => n.classList.toggle("dim", !!keep && !keep.contains(n)));
+    };
+    h.addEventListener("click", toggle);
+    h.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
   }
   return { close };
 }
