@@ -84,11 +84,17 @@ main { padding: 36px 56px 100px 0; }
 .wire circle { fill: var(--ink, #111); transition: fill 1s ease, opacity .4s ease; }
 .ghost { pointer-events: none !important; z-index: 28; transition: opacity 3.5s ease !important; }
 
-/* featured album: front and back sleeve side by side */
-.feat.big.has-mock { grid-template-columns: 496px 1fr; }
-.mock { position: relative; display: block; width: 496px; height: 240px; }
-.mock img { position: absolute; top: 0; width: 240px; height: 240px; object-fit: cover; }
-.mock .fr { left: 0; background: #ddd; }
-.mock .bk { left: 256px; }
+/* featured album: only the front until it's pressed, then the cover grows
+   and the back sleeve slides out next to it */
+.feat.big.has-mock { grid-template-columns: auto 1fr; }
+.mock { position: relative; display: block; width: 240px; height: 240px; transition: width .7s cubic-bezier(.45,0,.25,1), height .7s cubic-bezier(.45,0,.25,1); }
+.mock img { position: absolute; top: 0; width: 240px; height: 240px; object-fit: cover; transition: width .7s cubic-bezier(.45,0,.25,1), height .7s cubic-bezier(.45,0,.25,1), left .7s cubic-bezier(.45,0,.25,1), opacity .5s ease; }
+.mock .fr { left: 0; z-index: 2; background: #ddd; }
+.mock .bk { left: 0; z-index: 1; opacity: 0; }
 .mock .vinyl { display: none; }
-@media (max-width: 1200px) { .feat.big.has-mock { grid-template-columns: 1fr; } }
+.feat.picked .mock { width: 616px; height: 300px; }
+.feat.picked .mock img { width: 300px; height: 300px; }
+.feat.picked .mock .bk { left: 316px; opacity: 1; }
+.hdot { position: fixed; z-index: 29; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--ink, #111); pointer-events: none; display: none; }
+.row, .feat { cursor: pointer; }
+@media (max-width: 1200px) { .feat.big.has-mock { grid-template-columns: 1fr; } .feat.picked .mock { width: 100%; max-width: 616px; } }

@@ -310,12 +310,22 @@ export async function buildWork({ featured, list, stage, player }) {
   addEventListener("click", e => { if (isOpen && !e.target.closest(".box, .row, .feat, [data-player]")) close(); });
   addEventListener("resize", () => { if (isOpen) close(); });
   addEventListener("scroll", () => { if (isOpen && scrollY > innerHeight * .6) close(); }, { passive: true });
+  // a dot by the title when you hover, so it's clear the projects can be pressed
+  const hdot = el("span", "hdot"); document.body.append(hdot);
+  function hoverDot(node) {
+    if (!node || node === picked) { hdot.style.display = "none"; return; }
+    const t = node.querySelector(".t").getBoundingClientRect();
+    hdot.style.left = list.closest("main").getBoundingClientRect().left - 12.5 + "px";
+    hdot.style.top = t.top + t.height / 2 + "px";
+    hdot.style.display = "block";
+  }
+  addEventListener("scroll", () => hoverDot(null), { passive: true });
   const hook = (node, p) => {
     if (!rows.has(p)) rows.set(p, []);
     rows.get(p).push(node);
-    node.addEventListener("mouseenter", () => { if (!isOpen) show(p); });
-    node.addEventListener("mouseleave", () => { if (!isOpen) rest(); });
-    node.addEventListener("click", () => { if (isOpen && current === p) close(); else open(p, node); });
+    node.addEventListener("mouseenter", () => { if (!isOpen) show(p); hoverDot(node); });
+    node.addEventListener("mouseleave", () => { if (!isOpen) rest(); hoverDot(null); });
+    node.addEventListener("click", () => { hoverDot(null); if (isOpen && current === p) close(); else open(p, node); });
   };
   const row = p => {
     const b = el("button", "row");
