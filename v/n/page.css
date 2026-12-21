@@ -120,3 +120,6 @@ body.filtered .feat.big { display: block; margin: 0; padding: 6px 0; width: 100%
 body.filtered .feat .txt { display: grid; grid-template-columns: 1fr 1fr auto; gap: 24px; }
 body.filtered .feat .txt .a { display: inline; color: var(--muted); }
 body.filtered .feat.big .t { font-size: inherit; line-height: inherit; }
+body.filtered .row, body.filtered .feat { cursor: default; }
+body.filtered .hdot { display: none !important; }
+body.filtered .row:hover .t, body.filtered .row:hover .a, body.filtered .feat:hover .t { color: inherit; }
