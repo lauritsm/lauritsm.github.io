@@ -161,8 +161,14 @@
     let cur = null;
     for (const n of all()) n.addEventListener("click", () => { cur = n; sync(); });
     const step = (cls, label, d) => { const s = document.createElement("button"); s.type = "button"; s.className = "b-step " + cls; s.setAttribute("aria-label", label); s.textContent = d < 0 ? "↑" : "↓";
-      s.addEventListener("click", e => { e.stopPropagation(); const list = all(); const n = list[list.indexOf(cur) + d]; if (!n) return; n.scrollIntoView({ block: "center" }); n.click(); }); sheet.prepend(s); return s; };
+      s.addEventListener("click", e => { e.stopPropagation(); const list = all(); const n = list[list.indexOf(cur) + d]; if (!n) return; n.scrollIntoView({ block: "center" }); stepping = true; n.click(); stepping = false; }); sheet.prepend(s); return s; };
+    let stepping = false;
     const up = step("up", "previous project", -1), down = step("down", "next project", 1);
+    // phones: any tap outside the open sheet just closes it (also on another project)
+    addEventListener("click", e => {
+      if (stepping || !matchMedia("(max-width: 760px)").matches || sheet.hidden || e.target.closest(".box")) return;
+      e.preventDefault(); e.stopPropagation(); work.close();
+    }, true);
     function sync() { const list = all(), i = list.indexOf(cur); up.disabled = i <= 0; down.disabled = i >= list.length - 1; } }
   // computers: the arrow keys walk through the projects and open each one
   addEventListener("keydown", e => {
