@@ -53,11 +53,11 @@
   /* the filters switch at once; the info box keeps its smooth fade */
   .filters button { transition: none !important; }
   [hidden] { display: none !important; }
-  .b-close { display: none; }
+  .b-close, .b-step { display: none; }
   .keys { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
   @media (max-width: 760px) { .keys { display: none; } }
 </style>
-<link rel="stylesheet" href="./v/r/mobile.css?v=5">
+<link rel="stylesheet" href="./v/r/mobile.css?v=6">
 <style>
   /* r2: the kinds of work as a quiet filter bar at the top of the list.
      picking one keeps only that kind and shows its text */
@@ -153,7 +153,15 @@
   // on phones the info box is a sheet from the bottom, with its own close button
   { const sheet = document.querySelector(".box"); const x = document.createElement("button");
     x.type = "button"; x.className = "b-close"; x.setAttribute("aria-label", "close"); x.textContent = "×";
-    x.addEventListener("click", e => { e.stopPropagation(); work.close(); }); sheet.prepend(x); }
+    x.addEventListener("click", e => { e.stopPropagation(); work.close(); }); sheet.prepend(x);
+    // up / down buttons step to the previous or next project without leaving the sheet
+    const all = () => [...document.querySelectorAll("#featured .feat, #featured .row, #list .row")].filter(n => n.offsetParent);
+    let cur = null;
+    for (const n of all()) n.addEventListener("click", () => { cur = n; sync(); });
+    const step = (cls, label, d) => { const s = document.createElement("button"); s.type = "button"; s.className = "b-step " + cls; s.setAttribute("aria-label", label); s.textContent = d < 0 ? "↑" : "↓";
+      s.addEventListener("click", e => { e.stopPropagation(); const list = all(); const n = list[list.indexOf(cur) + d]; if (!n) return; n.scrollIntoView({ block: "center" }); n.click(); }); sheet.prepend(s); return s; };
+    const up = step("up", "previous project", -1), down = step("down", "next project", 1);
+    function sync() { const list = all(), i = list.indexOf(cur); up.disabled = i <= 0; down.disabled = i >= list.length - 1; } }
   // computers: the arrow keys walk through the projects and open each one
   addEventListener("keydown", e => {
     if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || matchMedia("(max-width: 760px)").matches) return;
