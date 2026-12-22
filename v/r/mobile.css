@@ -43,6 +43,11 @@
   .next { margin-top: 18px !important; }
   .box { max-height: 72vh; overflow-y: auto; box-shadow: 0 -1px 0 rgba(0,0,0,.08); opacity: 1 !important; transform: translateY(100%); transition: transform .35s cubic-bezier(.2,.7,.2,1), background-color .6s ease, color .6s ease !important; }
   .box.in { transform: none; }
-  .b-close { display: block !important; position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; font-size: 26px; line-height: 40px; text-align: center; color: inherit; }
+  .b-close, .b-step { display: block !important; position: absolute; top: 10px; width: 40px; height: 40px; font-size: 26px; line-height: 40px; text-align: center; color: inherit; }
+  .b-close { right: 12px; }
+  .b-step { font-size: 20px; }
+  .b-step.up { right: 92px; } .b-step.down { right: 52px; }
+  .b-step:disabled { opacity: .25; }
+  .box .b-ttl { padding-right: 130px; }
   #about { padding-top: 40px !important; }
 }

@@ -44,7 +44,6 @@ main { padding: 36px 56px 100px 0; }
 .box { position: fixed; z-index: 30; opacity: 0; transition: opacity 1s ease, background-color 1s ease, border-color 1s ease, color 1s ease; padding: 18px 20px 16px; background: #fdfdfb; border: 1px solid var(--ink, #111); color: var(--ink, #111); }
 .box[hidden] { display: none; }
 .box.in { opacity: 1; }
-.box { max-height: calc(100vh - 32px); overflow-y: auto; }
 .box p { margin: 0; }
 .b-ttl { font-weight: 700; font-size: 17px; }
 .b-artist, .b-facts { color: var(--muted); }
