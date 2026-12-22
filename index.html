@@ -53,9 +53,11 @@
   /* the filters switch at once; the info box keeps its smooth fade */
   .filters button { transition: none !important; }
   [hidden] { display: none !important; }
-  .b-close, .b-step { display: none; }
+  .b-close { display: none; }
+  .keys { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
+  @media (max-width: 760px) { .keys { display: none; } }
 </style>
-<link rel="stylesheet" href="./v/r/mobile.css?v=4">
+<link rel="stylesheet" href="./v/r/mobile.css?v=5">
 <style>
   /* r2: the kinds of work as a quiet filter bar at the top of the list.
      picking one keeps only that kind and shows its text */
@@ -83,6 +85,7 @@
       <a href="tel:+4529867765">+45 29 86 77 65</a><br>
       <a href="https://www.instagram.com/lauritsteen/" target="_blank" rel="noopener">instagram</a></div>
     <p class="hint">press any project to listen:)<button class="mute" type="button" aria-pressed="false" aria-label="mute all sound" title="mute all sound"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 6h2.5l3.5-3v10l-3.5-3H2.5z" fill="currentColor"/><path class="on" d="M11 5.5c.9.7 1.3 1.6 1.3 2.5s-.4 1.8-1.3 2.5M12.8 3.8c1.4 1.1 2.1 2.6 2.1 4.2s-.7 3.1-2.1 4.2"/><path class="off" d="M11 5.8l4 4.4M15 5.8l-4 4.4"/></svg></button></p>
+    <p class="keys">↑ ↓ to move between projects</p>
     <div class="stage" id="stage"></div>
   </aside>
   <main>
@@ -150,15 +153,16 @@
   // on phones the info box is a sheet from the bottom, with its own close button
   { const sheet = document.querySelector(".box"); const x = document.createElement("button");
     x.type = "button"; x.className = "b-close"; x.setAttribute("aria-label", "close"); x.textContent = "×";
-    x.addEventListener("click", e => { e.stopPropagation(); work.close(); }); sheet.prepend(x);
-    // up / down buttons step to the previous or next project without leaving the sheet
-    const all = [...document.querySelectorAll("#featured .feat, #featured .row, #list .row")];
-    let at = -1;
-    all.forEach((n, i) => n.addEventListener("click", () => { at = i; sync(); }));
-    const step = (cls, label, d) => { const s = document.createElement("button"); s.type = "button"; s.className = "b-step " + cls; s.setAttribute("aria-label", label); s.textContent = d < 0 ? "↑" : "↓";
-      s.addEventListener("click", e => { e.stopPropagation(); const n = all[at + d]; if (!n) return; n.scrollIntoView({ block: "center" }); n.click(); }); sheet.prepend(s); return s; };
-    const up = step("up", "previous project", -1), down = step("down", "next project", 1);
-    function sync() { up.disabled = at <= 0; down.disabled = at >= all.length - 1; } }
+    x.addEventListener("click", e => { e.stopPropagation(); work.close(); }); sheet.prepend(x); }
+  // computers: the arrow keys walk through the projects and open each one
+  addEventListener("keydown", e => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp" || matchMedia("(max-width: 760px)").matches) return;
+    const items = [...document.querySelectorAll("#featured .feat, #featured .row, #list .row")].filter(n => n.offsetParent);
+    const now = items.indexOf(document.activeElement);
+    const next = items[Math.max(0, Math.min(items.length - 1, now + (e.key === "ArrowDown" ? 1 : -1)))];
+    if (!next) return;
+    e.preventDefault(); next.focus({ preventScroll: true }); next.scrollIntoView({ block: "nearest" }); next.click();
+  });
   // the filter bar: all, mixing, master, production. a project shows under
   // every kind of work its role includes.
   const bar = document.getElementById("filters");
