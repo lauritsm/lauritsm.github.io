@@ -257,9 +257,13 @@ export async function buildWork({ featured, list, stage, player, covers = false 
     const w = Math.min(320, innerWidth - 32);
     box.style.width = w + "px";
     const h = box.offsetHeight || 200;
-    const rnd = s => (Math.random() * 2 - 1) * s;
-    let left = r.left + r.width * .45 + rnd(260);
-    let top = r.bottom + 6 + rnd(170);
+    // big screens: a loose random spot around the anchor row. smaller windows:
+    // calm and predictable, right beside the project you clicked.
+    const small = innerWidth < 1100 || innerHeight < 760;
+    const rnd = s => small ? 0 : (Math.random() * 2 - 1) * s;
+    const nr = node.getBoundingClientRect();
+    let left = small ? innerWidth - w - 24 : r.left + r.width * .45 + rnd(260);
+    let top = small ? nr.top - 12 : r.bottom + 6 + rnd(170);
     const minLeft = list.closest("main").getBoundingClientRect().left + 40;
     left = Math.max(minLeft, Math.min(left, innerWidth - w - 16));
     top = Math.max(16, Math.min(top, innerHeight - h - 16));
@@ -293,6 +297,7 @@ export async function buildWork({ featured, list, stage, player, covers = false 
   }
   // the old box and its line linger and fade out slowly
   function ghost() {
+    return;   // boxes now disappear at once
     if (box.hidden || !box.classList.contains("in")) return;
     for (const n of [box]) {        // the dot goes at once; only the box lingers
       const g = n.cloneNode(true);
