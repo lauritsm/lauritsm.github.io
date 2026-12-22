@@ -54,8 +54,9 @@
   /* the filters switch at once; the info box keeps its smooth fade */
   .filters button { transition: none !important; }
   [hidden] { display: none !important; }
+  .b-close { display: none; }
 </style>
-<link rel="stylesheet" href="../r/mobile.css?v=1">
+<link rel="stylesheet" href="../r/mobile.css?v=2">
 <style>
   /* r2: the kinds of work as a quiet filter bar at the top of the list.
      picking one keeps only that kind and shows its text */
@@ -148,6 +149,10 @@
   // browsers only start sound after a click or key press; try again on the first one
   for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, () => { if (onAbout && player.audio.paused) want(); }, true);
 
+  // on phones the info box is a sheet from the bottom, with its own close button
+  { const sheet = document.querySelector(".box"); const x = document.createElement("button");
+    x.type = "button"; x.className = "b-close"; x.setAttribute("aria-label", "close"); x.textContent = "×";
+    x.addEventListener("click", e => { e.stopPropagation(); work.close(); }); sheet.prepend(x); }
   // the filter bar: all, mixing, master, production. a project shows under
   // every kind of work its role includes.
   const bar = document.getElementById("filters");

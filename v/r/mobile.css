@@ -24,4 +24,24 @@
   #about { display: flex; flex-direction: column; }
   #bigwave { order: 2; position: static !important; transform: none !important; width: 60% !important; margin: 40px auto 0; }
   .cv-right { top: 0 !important; }
+
+  /* phone layout of its own: compact featured album, tighter groups, a proper sheet */
+  #filters { margin: 0 0 22px !important; gap: 6px 20px !important; }
+  .filters button { font-size: 12px !important; padding: 6px 0 !important; }
+  .feat.big, .feat.big.has-mock { grid-template-columns: 112px 1fr !important; gap: 16px !important; align-items: start !important; margin-bottom: 18px !important; }
+  .feat.big .mock { width: 112px !important; }
+  .feat.big .mock img { flex: none !important; width: 112px !important; }
+  .feat.big .t { font-size: 17px !important; }
+  .feat.picked, .feat.picked.has-mock { grid-template-columns: 1fr !important; }
+  .feat.picked .mock { width: 100% !important; }
+  .feat.picked .mock img { flex: 1 !important; width: auto !important; }
+  .press { margin-top: 10px !important; }
+  .press .q { font-size: 13px !important; }
+  .row { padding: 9px 0 !important; }
+  .group { margin-bottom: 26px !important; }
+  #featured { margin-bottom: 26px; }
+  .next { margin-top: 18px !important; }
+  .box { max-height: 72vh; overflow-y: auto; box-shadow: 0 -1px 0 rgba(0,0,0,.08); }
+  .b-close { display: block !important; position: absolute; top: 10px; right: 12px; width: 40px; height: 40px; font-size: 26px; line-height: 40px; text-align: center; color: inherit; }
+  #about { padding-top: 40px !important; }
 }
